@@ -5,6 +5,7 @@
 {% if user.has_role('admin') %}
 <section class="card">
   <form method="post" action="/people" class="form-grid">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <label>Nome<input name="display_name" required></label>
     <label>Note<input name="notes"></label>
     <button>Aggiungi</button>
@@ -12,7 +13,12 @@
 </section>
 {% endif %}
 <div class="table-wrap"><table>
-<thead><tr><th>Nome</th><th>Stato</th><th>Note</th></tr></thead>
-<tbody>{% for person in people %}<tr><td>{{ person.display_name }}</td><td>{{ 'Attivo' if person.is_active else 'Disattivato' }}</td><td>{{ person.notes or '' }}</td></tr>{% endfor %}</tbody>
+<thead><tr><th>Nome</th><th>Stato</th><th>Note</th>{% if user.has_role('admin') %}<th>Azione</th>{% endif %}</tr></thead>
+<tbody>{% for person in people %}<tr><td>{{ person.display_name }}</td><td>{{ 'Attivo' if person.is_active else 'Disattivato' }}</td><td>{{ person.notes or '' }}</td>{% if user.has_role('admin') %}<td>
+<form method="post" action="/people/{{ person.id }}/status" class="inline-form compact">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <input type="hidden" name="active" value="{{ 'false' if person.is_active else 'true' }}">
+  <button class="{{ 'danger' if person.is_active else 'secondary' }}">{{ 'Disattiva' if person.is_active else 'Riattiva' }}</button>
+</form></td>{% endif %}</tr>{% endfor %}</tbody>
 </table></div>
 {% endblock %}

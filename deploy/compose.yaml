@@ -1,3 +1,33 @@
+name: lmt
+
+x-app-environment: &app-environment
+  APP_NAME: LMT - Libro Mastro Territori
+  APP_VERSION: 0.5.0
+  ENVIRONMENT: ${ENVIRONMENT:-pilot}
+  DATABASE_URL: postgresql+psycopg://mastro:${POSTGRES_PASSWORD}@db:5432/mastro
+  SECRET_KEY: ${SECRET_KEY}
+  DATA_ROOT: /data
+  APP_TIMEZONE: ${APP_TIMEZONE:-Europe/Rome}
+  ALLOWED_HOSTS: ${ALLOWED_HOSTS:-*}
+  OVERDUE_MONTHS: ${OVERDUE_MONTHS:-3}
+  SESSION_MAX_AGE_SECONDS: ${SESSION_MAX_AGE_SECONDS:-43200}
+  SESSION_HTTPS_ONLY: ${SESSION_HTTPS_ONLY:-false}
+  AUTO_CREATE_SCHEMA: "false"
+  GENERATOR_ENABLED: ${GENERATOR_ENABLED:-false}
+  GENERATOR_PYTHON: python
+  GENERATOR_SCRIPT: /app/integrations/generatore_territori/engine/territori_migliorato_v13.py
+  GENERATOR_INPUT: /private/generator/Censimento.xlsx
+  GENERATOR_CONFIG: /private/generator/config_locale.json
+  GENERATOR_GRAPH: /private/generator/rete_pedonale.graphml
+  GENERATOR_SEED_CACHE: /private/generator/geocodifica_cache.sqlite
+  GENERATOR_WALKING_CACHE: /private/generator/distanze_pedonali.npz
+  GENERATOR_SHEET: ${GENERATOR_SHEET:-Master indirizzi}
+  GENERATOR_CITY: ${GENERATOR_CITY:-Milano}
+  GENERATOR_COUNTRY: ${GENERATOR_COUNTRY:-Italia}
+  GENERATOR_ALLOW_SUSPICIOUS: ${GENERATOR_ALLOW_SUSPICIOUS:-false}
+  GENERATOR_TIMEOUT_SECONDS: ${GENERATOR_TIMEOUT_SECONDS:-1800}
+  GENERATOR_AUTO_MODE: bootstrap_reset
+
 services:
   db:
     image: postgres:17-alpine
@@ -9,39 +39,84 @@ services:
     volumes:
       - ${LMT_POSTGRES_PATH:-postgres_data}:/var/lib/postgresql/data
     networks: [internal]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mastro -d mastro"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
 
   app:
     build:
       context: ..
       dockerfile: deploy/Dockerfile
     restart: unless-stopped
-    depends_on: [db]
-    environment:
-      DATABASE_URL: postgresql+psycopg://mastro:${POSTGRES_PASSWORD}@db:5432/mastro
-      SECRET_KEY: ${SECRET_KEY}
-      DATA_ROOT: /data
-      AUTO_CREATE_SCHEMA: "false"
-      SESSION_HTTPS_ONLY: ${SESSION_HTTPS_ONLY:-false}
-      GENERATOR_ENABLED: ${GENERATOR_ENABLED:-false}
-      GENERATOR_PYTHON: python
-      GENERATOR_SCRIPT: /app/integrations/generatore_territori/engine/territori_migliorato_v13.py
-      GENERATOR_INPUT: /private/generator/Censimento.xlsx
-      GENERATOR_CONFIG: /private/generator/config_locale.json
-      GENERATOR_GRAPH: /private/generator/rete_pedonale.graphml
-      GENERATOR_SEED_CACHE: /private/generator/geocodifica_cache.sqlite
-      GENERATOR_WALKING_CACHE: /private/generator/distanze_pedonali.npz
-      GENERATOR_SHEET: ${GENERATOR_SHEET:-Master indirizzi}
-      GENERATOR_CITY: ${GENERATOR_CITY:-Milano}
-      GENERATOR_COUNTRY: ${GENERATOR_COUNTRY:-Italia}
+    init: true
+    depends_on:
+      db:
+        condition: service_healthy
+    environment: *app-environment
     volumes:
       - ${LMT_DATA_PATH:-./local-data}:/data
       - ${LMT_GENERATOR_PRIVATE_PATH:-./private/generator}:/private/generator:ro
     ports:
-      - "${LMT_BIND_ADDRESS:-127.0.0.1}:8000:8000"
+      - "${LMT_APP_BIND_ADDRESS:-127.0.0.1}:${LMT_PORT:-8000}:8000"
+    networks: [internal]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=5).read()"]
+      interval: 15s
+      timeout: 6s
+      retries: 10
+      start_period: 30s
+    stop_grace_period: 30s
+
+  caddy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      LMT_SITE_ADDRESSES: ${LMT_SITE_ADDRESSES:-https://lmt.local}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    ports:
+      - "${LMT_BIND_ADDRESS:-0.0.0.0}:${LMT_HTTP_PORT:-80}:80"
+      - "${LMT_BIND_ADDRESS:-0.0.0.0}:${LMT_HTTPS_PORT:-443}:443"
+    networks: [internal]
+
+  scheduler:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    restart: unless-stopped
+    init: true
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      <<: *app-environment
+      NOTIFICATION_INTERVAL_SECONDS: ${NOTIFICATION_INTERVAL_SECONDS:-86400}
+    volumes:
+      - ${LMT_DATA_PATH:-./local-data}:/data
+      - ${LMT_GENERATOR_PRIVATE_PATH:-./private/generator}:/private/generator:ro
+    command:
+      - sh
+      - -c
+      - |
+        while true; do
+          python -m app.cli notifications check-overdue
+          sleep "$${NOTIFICATION_INTERVAL_SECONDS}"
+        done
     networks: [internal]
 
 networks:
   internal:
+    internal: true
 
 volumes:
   postgres_data:
+  caddy_data:
+  caddy_config:

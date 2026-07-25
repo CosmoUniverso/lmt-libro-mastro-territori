@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#17324d">
   <link rel="manifest" href="/static/manifest.webmanifest">
   <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/app.js" defer></script>
   <title>{% block title %}LMT - Libro Mastro Territori{% endblock %}</title>
 </head>
 <body>
@@ -14,17 +15,21 @@
   {% if user %}
   <nav>
     <a href="/dashboard">Home</a>
+    <a href="/availability">Disponibilità</a>
     <a href="/circulation">Percorrenza</a>
+    <a href="/campaigns">Campagne</a>
     <a href="/people">Fratelli</a>
+    <a href="/notifications">Notifiche</a>
     {% if user.has_role('admin', 'territory_department') %}<a href="/generator">Territori e mappa</a>{% endif %}
+    {% if user.has_role('admin') %}<a href="/admin/users">Utenti</a>{% endif %}
     <a href="/api/docs">API</a>
-    <form action="/logout" method="post"><button class="link-button">Esci</button></form>
+    <form action="/logout" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="link-button">Esci</button>
+    </form>
   </nav>
   {% endif %}
 </header>
 <main>{% block content %}{% endblock %}</main>
-<script>
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('/static/service-worker.js');
-</script>
 </body>
 </html>

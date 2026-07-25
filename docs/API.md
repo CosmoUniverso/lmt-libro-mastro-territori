@@ -22,24 +22,36 @@ Creazione:
 python -m app.cli create-token admin --name integrazione
 ```
 
-## Endpoint
+Il token viene mostrato una sola volta e nel database resta soltanto l'hash.
+
+## Endpoint principali
 
 ### Servizio
 
 - `GET /health`
 - `GET /version`
 
-### Territori e documenti
+### Territori
 
 - `GET /territories`
 - `GET /territories/{id}` — admin/Reparto Territori
 - `POST /territories`
 - `GET /territories/{id}/map` — admin/Reparto Territori
+- `GET /availability`
 
 ### Persone
 
 - `GET /people`
-- `POST /people`
+- `POST /people` — admin
+- `PATCH /people/{id}` — admin
+
+### Campagne e tag
+
+- `GET /campaigns`
+- `POST /campaigns` — admin
+- `PATCH /campaigns/{id}` — admin
+- `GET /tags`
+- `POST /tags` — admin
 
 ### Libro mastro
 
@@ -51,6 +63,18 @@ python -m app.cli create-token admin --name integrazione
 - `GET /circulation`
 - `GET /circulation/export.csv`
 
+### Notifiche
+
+- `GET /notifications`
+- `POST /notifications/{id}/read`
+
+### Utenti
+
+- `GET /users` — admin
+- `POST /users` — admin
+- `PATCH /users/{id}/roles` — admin
+- `PATCH /users/{id}/status` — admin
+
 ### Generatore di Territori
 
 - `GET /generator/status` — admin/Reparto Territori
@@ -58,7 +82,9 @@ python -m app.cli create-token admin --name integrazione
 - `POST /generator/sync` — admin/Reparto Territori
 - `GET /generator/map` — admin/Reparto Territori
 
-## Errori Generatore
+## Errori
+
+Gli errori di dominio usano codici HTTP coerenti. Il Generatore restituisce anche un codice applicativo, per esempio:
 
 ```json
 {
@@ -69,13 +95,4 @@ python -m app.cli create-token admin --name integrazione
 }
 ```
 
-Codici iniziali:
-
-- `GENERATOR_CONFIGURATION_INVALID`;
-- `GENERATOR_INTEGRATION_ERROR`;
-- `GENERATOR_RESET_BLOCKED_BY_HISTORY`;
-- `GENERATOR_INCREMENTAL_RECONCILIATION_REQUIRED`.
-
-## Compatibilità
-
-Una modifica incompatibile userà `/api/v2`. Gli endpoint v1 non devono cambiare significato silenziosamente.
+Una modifica incompatibile userà `/api/v2`; il significato degli endpoint v1 non viene cambiato silenziosamente.

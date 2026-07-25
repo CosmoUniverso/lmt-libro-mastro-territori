@@ -1,27 +1,45 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import FileResponse, PlainTextResponse
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session, selectinload
 
 from app import __version__
 from app.auth import require_api_user, require_roles
+from app.config import get_settings
 from app.db import get_db
 from app.models import (
-    Assignment,
+    Campaign,
     GenerationMode,
     GenerationRun,
+    Notification,
     Person,
+    Role,
+    Tag,
     Territory,
-    TerritoryAddress,
     TerritoryDocumentVersion,
     User,
 )
-from app.schemas import CheckoutRequest, GeneratorRunRequest, PersonCreate, ReturnRequest, TerritoryCreate
+from app.schemas import (
+    CampaignCreate,
+    CampaignStatusUpdate,
+    CheckoutRequest,
+    GeneratorRunRequest,
+    PersonCreate,
+    PersonStatusUpdate,
+    ReturnRequest,
+    TagCreate,
+    TerritoryCreate,
+    UserCreate,
+    UserRolesUpdate,
+    UserStatusUpdate,
+)
 from app.services.assignments import AssignmentConflict, checkout, return_assignment
-from app.services.catalog import create_person, create_territory
+from app.services.availability import availability_report
+from app.services.campaigns import create_campaign, create_tag, set_campaign_active
+from app.services.catalog import create_person, create_territory, set_person_active
 from app.services.circulation import circulation_report
 from app.services.exports import circulation_as_csv
 from app.services.generator_integration import (
@@ -30,8 +48,10 @@ from app.services.generator_integration import (
     latest_completed_run,
     run_generation,
 )
+from app.services.users import create_user, set_user_active, set_user_roles
 
 router = APIRouter(prefix="/api/v1", tags=["api"])
+settings = get_settings()
 
 
 def _generator_error(exc: GeneratorIntegrationError) -> HTTPException:
@@ -53,14 +73,29 @@ def _run_payload(run: GenerationRun) -> dict:
     }
 
 
+def _safe_data_file(value: str | None) -> Path:
+    if not value:
+        raise HTTPException(status_code=404, detail="File non disponibile")
+    path = Path(value).expanduser().resolve()
+    root = settings.data_root.expanduser().resolve()
+    try:
+        path.relative_to(root)
+    except ValueError as exc:
+        raise HTTPException(status_code=403, detail="Percorso file non autorizzato") from exc
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="File non trovato")
+    return path
+
+
 @router.get("/health")
-def health() -> dict:
-    return {"status": "ok"}
+def health(db: Session = Depends(get_db)) -> dict:
+    db.execute(text("SELECT 1"))
+    return {"status": "ok", "database": "ok"}
 
 
 @router.get("/version")
 def version() -> dict:
-    return {"application": "LMT - Libro Mastro Territori", "version": __version__, "api": "v1"}
+    return {"application": settings.app_name, "version": __version__, "api": "v1"}
 
 
 @router.get("/territories")
@@ -143,6 +178,14 @@ def territory_create(
     return {"id": row.id, "number": row.number}
 
 
+@router.get("/availability")
+def availability(
+    db: Session = Depends(get_db),
+    user: User = Depends(require_api_user),
+) -> dict:
+    return availability_report(db)
+
+
 @router.get("/people")
 def people(
     db: Session = Depends(get_db),
@@ -166,6 +209,99 @@ def person_create(
     return {"id": row.id, "display_name": row.display_name}
 
 
+@router.patch("/people/{person_id}")
+def person_status(
+    person_id: str,
+    payload: PersonStatusUpdate,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_api_user),
+) -> dict:
+    require_roles(user, "admin")
+    try:
+        row = set_person_active(db, person_id=person_id, active=payload.active, actor_user_id=user.id)
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    return {"id": row.id, "active": row.is_active}
+
+
+@router.get("/campaigns")
+def campaigns(
+    db: Session = Depends(get_db),
+    user: User = Depends(require_api_user),
+) -> list[dict]:
+    rows = db.scalars(select(Campaign).order_by(Campaign.name)).all()
+    return [
+        {
+            "id": row.id,
+            "name": row.name,
+            "description": row.description,
+            "active": row.is_active,
+            "starts_at": row.starts_at,
+            "ends_at": row.ends_at,
+        }
+        for row in rows
+    ]
+
+
+@router.post("/campaigns", status_code=201)
+def campaign_create(
+    payload: CampaignCreate,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_api_user),
+) -> dict:
+    require_roles(user, "admin")
+    try:
+        row = create_campaign(
+            db,
+            name=payload.name,
+            description=payload.description,
+            starts_at=payload.starts_at,
+            ends_at=payload.ends_at,
+            actor_user_id=user.id,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    return {"id": row.id, "name": row.name}
+
+
+@router.patch("/campaigns/{campaign_id}")
+def campaign_status(
+    campaign_id: str,
+    payload: CampaignStatusUpdate,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_api_user),
+) -> dict:
+    require_roles(user, "admin")
+    try:
+        row = set_campaign_active(db, campaign_id=campaign_id, active=payload.active, actor_user_id=user.id)
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    return {"id": row.id, "active": row.is_active}
+
+
+@router.get("/tags")
+def tags(
+    db: Session = Depends(get_db),
+    user: User = Depends(require_api_user),
+) -> list[dict]:
+    rows = db.scalars(select(Tag).order_by(Tag.name)).all()
+    return [{"id": row.id, "name": row.name} for row in rows]
+
+
+@router.post("/tags", status_code=201)
+def tag_create(
+    payload: TagCreate,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_api_user),
+) -> dict:
+    require_roles(user, "admin")
+    try:
+        row = create_tag(db, name=payload.name, actor_user_id=user.id)
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    return {"id": row.id, "name": row.name}
+
+
 @router.post("/assignments", status_code=201)
 def assignment_checkout(
     payload: CheckoutRequest,
@@ -183,6 +319,7 @@ def assignment_checkout(
             actor_user_id=user.id,
             notes=payload.notes,
             campaign_id=payload.campaign_id,
+            tag_ids=payload.tag_ids,
         )
     except AssignmentConflict as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
@@ -241,6 +378,116 @@ def circulation_csv(
     )
 
 
+@router.get("/notifications")
+def notifications(
+    include_resolved: bool = Query(default=False),
+    db: Session = Depends(get_db),
+    user: User = Depends(require_api_user),
+) -> list[dict]:
+    statement = select(Notification).where(Notification.user_id == user.id)
+    if not include_resolved:
+        statement = statement.where(Notification.resolved_at.is_(None))
+    rows = db.scalars(statement.order_by(Notification.created_at.desc())).all()
+    return [
+        {
+            "id": row.id,
+            "kind": row.kind,
+            "message": row.message,
+            "created_at": row.created_at,
+            "read_at": row.read_at,
+            "resolved_at": row.resolved_at,
+            "assignment_id": row.assignment_id,
+        }
+        for row in rows
+    ]
+
+
+@router.post("/notifications/{notification_id}/read")
+def notification_read(
+    notification_id: str,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_api_user),
+) -> dict:
+    row = db.scalar(
+        select(Notification).where(Notification.id == notification_id, Notification.user_id == user.id)
+    )
+    if not row:
+        raise HTTPException(status_code=404, detail="Notifica non trovata")
+    row.read_at = row.read_at or datetime.now(timezone.utc)
+    db.commit()
+    return {"id": row.id, "read_at": row.read_at}
+
+
+@router.get("/users")
+def users(
+    db: Session = Depends(get_db),
+    user: User = Depends(require_api_user),
+) -> list[dict]:
+    require_roles(user, "admin")
+    rows = db.scalars(select(User).options(selectinload(User.roles)).order_by(User.username)).all()
+    return [
+        {
+            "id": row.id,
+            "username": row.username,
+            "email": row.email,
+            "active": row.is_active,
+            "roles": sorted(role.name for role in row.roles),
+        }
+        for row in rows
+    ]
+
+
+@router.post("/users", status_code=201)
+def user_create(
+    payload: UserCreate,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_api_user),
+) -> dict:
+    require_roles(user, "admin")
+    try:
+        row = create_user(
+            db,
+            username=payload.username,
+            password=payload.password,
+            email=payload.email,
+            role_names=list(payload.roles),
+            actor_user_id=user.id,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    return {"id": row.id, "username": row.username}
+
+
+@router.patch("/users/{user_id}/roles")
+def user_roles(
+    user_id: str,
+    payload: UserRolesUpdate,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_api_user),
+) -> dict:
+    require_roles(user, "admin")
+    try:
+        row = set_user_roles(db, user_id=user_id, role_names=list(payload.roles), actor_user_id=user.id)
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    return {"id": row.id, "roles": sorted(role.name for role in row.roles)}
+
+
+@router.patch("/users/{user_id}/status")
+def user_status(
+    user_id: str,
+    payload: UserStatusUpdate,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_api_user),
+) -> dict:
+    require_roles(user, "admin")
+    try:
+        row = set_user_active(db, user_id=user_id, active=payload.active, actor_user_id=user.id)
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    return {"id": row.id, "active": row.is_active}
+
+
 @router.get("/generator/status")
 def generator_status(
     db: Session = Depends(get_db),
@@ -292,11 +539,7 @@ def generator_map(
 ):
     require_roles(user, "territory_department")
     run = latest_completed_run(db)
-    if not run or not run.global_map_path:
-        raise HTTPException(status_code=404, detail="Mappa non disponibile")
-    path = Path(run.global_map_path)
-    if not path.is_file():
-        raise HTTPException(status_code=404, detail="File mappa non trovato")
+    path = _safe_data_file(run.global_map_path if run else None)
     return FileResponse(path, media_type="text/html; charset=utf-8", filename="mappa_territori.html")
 
 
@@ -315,6 +558,5 @@ def territory_map(
         )
         .order_by(TerritoryDocumentVersion.version.desc())
     )
-    if not document or not document.map_path or not Path(document.map_path).is_file():
-        raise HTTPException(status_code=404, detail="Mappa non disponibile")
-    return FileResponse(Path(document.map_path), media_type="text/html; charset=utf-8")
+    path = _safe_data_file(document.map_path if document else None)
+    return FileResponse(path, media_type="text/html; charset=utf-8")

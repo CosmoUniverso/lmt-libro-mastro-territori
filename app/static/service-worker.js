@@ -1,5 +1,5 @@
-const CACHE = 'lmt-v0.4';
-const STATIC = ['/static/app.css', '/static/manifest.webmanifest'];
+const CACHE = 'lmt-v0.5';
+const STATIC = ['/static/app.css', '/static/app.js', '/static/manifest.webmanifest', '/static/app-icon.svg'];
 self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(c => c.addAll(STATIC))));
 self.addEventListener('activate', event => event.waitUntil(
   caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key))))

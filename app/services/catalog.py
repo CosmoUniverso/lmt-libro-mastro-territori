@@ -1,7 +1,7 @@
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.models import CopyKind, Person, Territory, TerritoryCopy
+from app.models import Assignment, AssignmentStatus, CopyKind, Person, Territory, TerritoryCopy
 from app.services.audit import record_audit
 
 
@@ -52,3 +52,34 @@ def create_territory(db: Session, number: int, title: str | None, actor_user_id:
     )
     db.commit()
     return territory
+
+
+def set_person_active(
+    db: Session,
+    *,
+    person_id: str,
+    active: bool,
+    actor_user_id: str | None,
+) -> Person:
+    person = db.get(Person, person_id)
+    if not person:
+        raise ValueError("Persona non trovata")
+    if not active:
+        open_count = db.scalar(
+            select(func.count())
+            .select_from(Assignment)
+            .where(Assignment.person_id == person.id, Assignment.status == AssignmentStatus.open)
+        ) or 0
+        if open_count:
+            raise ValueError("La persona ha territori ancora fuori: registrarne prima il rientro")
+    person.is_active = active
+    record_audit(
+        db,
+        actor_user_id=actor_user_id,
+        action="person.activated" if active else "person.deactivated",
+        entity_type="person",
+        entity_id=person.id,
+        payload={"display_name": person.display_name},
+    )
+    db.commit()
+    return person

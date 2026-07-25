@@ -29,6 +29,7 @@
   <h2>Aggiornamento dal censimento</h2>
   <p>La baseline implementa il reset iniziale completo. È consentito soltanto finché non esiste alcuna uscita nello storico. Dopo l'avvio operativo il sistema blocca il reset e richiede il futuro riconciliatore incrementale.</p>
   <form method="post" action="/generator/sync" class="form-grid">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <label class="check-label"><input type="checkbox" name="if_changed" value="true" checked> Esegui solo se input, configurazione, grafo o cache sono cambiati</label>
     <label class="check-label"><input type="checkbox" name="force" value="true"> Forza la rigenerazione anche con impronta invariata</label>
     <button {% if not configuration.ready %}disabled{% endif %}>Sincronizza e pubblica</button>

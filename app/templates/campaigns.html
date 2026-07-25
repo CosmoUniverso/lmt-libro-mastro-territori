@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Campagne · LMT{% endblock %}
+{% block content %}
+<h1>Campagne speciali e tag</h1>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+{% if user.has_role('admin') %}
+<section class="card"><h2>Nuova campagna</h2>
+<form method="post" action="/campaigns" class="form-grid">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<label>Nome<input name="name" required></label><label>Inizio<input type="datetime-local" name="starts_at"></label><label>Fine<input type="datetime-local" name="ends_at"></label><label class="wide">Descrizione<input name="description"></label><button>Crea campagna</button>
+</form></section>
+<section class="card"><h2>Nuovo tag</h2><form method="post" action="/tags" class="inline-form"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input name="name" required placeholder="Nome tag"><button>Crea tag</button></form></section>
+{% endif %}
+<section class="card"><h2>Campagne</h2><div class="table-wrap"><table><thead><tr><th>Nome</th><th>Periodo</th><th>Stato</th><th>Descrizione</th>{% if user.has_role('admin') %}<th>Azione</th>{% endif %}</tr></thead><tbody>
+{% for campaign in campaigns %}<tr><td>{{ campaign.name }}</td><td>{{ campaign.starts_at|local_datetime }}{% if campaign.ends_at %} – {{ campaign.ends_at|local_datetime }}{% endif %}</td><td>{{ 'Attiva' if campaign.is_active else 'Archiviata' }}</td><td>{{ campaign.description or '' }}</td>{% if user.has_role('admin') %}<td><form method="post" action="/campaigns/{{ campaign.id }}/status"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="active" value="{{ 'false' if campaign.is_active else 'true' }}"><button class="{{ 'danger' if campaign.is_active else 'secondary' }}">{{ 'Archivia' if campaign.is_active else 'Riattiva' }}</button></form></td>{% endif %}</tr>
+{% else %}<tr><td colspan="5">Nessuna campagna.</td></tr>{% endfor %}</tbody></table></div></section>
+<section class="card"><h2>Tag</h2><div class="tag-list">{% for tag in tags %}<span class="badge badge-skipped">{{ tag.name }}</span>{% else %}<span>Nessun tag.</span>{% endfor %}</div></section>
+{% endblock %}

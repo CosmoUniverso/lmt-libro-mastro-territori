@@ -1,43 +1,53 @@
 # Architettura
 
 ```text
+Windows + WSL2
+
 Browser/PWA       CLI       Programmi locali
      \              |              /
-      +-------- Web/API adapters --+
+      +-------- HTTPS/API adapters +
                     |
-            Servizi applicativi
+                  Caddy
+                    |
+              FastAPI / LMT
        /       /       |        \
 assegnazioni  percorrenza  generatore  documenti
        \       \       |        /
                 Dominio
              /          \
        PostgreSQL    filesystem locale
+             |
+       scheduler notifiche
 ```
 
 ## Moduli
 
-- `app/models.py`: modello persistente;
 - `app/services/assignments.py`: uscita, rientro e anti-doppione;
+- `app/services/availability.py`: territori disponibili e ordinamenti;
 - `app/services/circulation.py`: percorrenza;
-- `app/services/notifications.py`: ritardi;
+- `app/services/campaigns.py`: campagne e tag;
+- `app/services/users.py`: account, ruoli e protezioni amministrative;
+- `app/services/notifications.py`: ritardi e deduplicazione;
 - `app/services/generator_integration.py`: fingerprint, subprocess, import e run;
 - `app/services/generator_maps.py`: mappe HTML autonome;
-- `app/services/exports.py`: formati interoperabili;
 - `app/api/router.py`: API REST v1;
 - `app/web/router.py`: UI server-rendered/PWA;
 - `app/cli.py`: terminale;
+- `app/csrf.py`, `app/login_guard.py`, `app/middleware.py`: controlli web;
 - `integrations/generatore_territori/engine`: motore territoriale incorporato.
 
-## Dipendenze consentite
+## Regole di dipendenza
 
-- UI/API/CLI chiamano servizi applicativi;
-- il servizio Generatore può creare nuove versioni del catalogo;
+- UI, API e CLI chiamano servizi applicativi;
+- nessuna regola critica vive soltanto nel browser;
 - la percorrenza legge assegnazioni completate ma non le modifica;
 - il Generatore non può cancellare lo storico operativo;
-- il browser non accede direttamente a database o filesystem.
+- il browser non accede direttamente a database o filesystem;
+- PostgreSQL non è pubblicato sulla rete;
+- la porta diretta dell'app è locale al server; i client passano da HTTPS.
 
 ## Persistenza
 
-PostgreSQL conserva relazioni, ruoli, assegnazioni, indirizzi, run, metadati, hash e audit. Il filesystem locale conserva workbook, mappe, tabelle, log, esportazioni e backup.
+PostgreSQL conserva relazioni, ruoli, assegnazioni, campagne, tag, indirizzi, run, metadati, hash, notifiche e audit. Il filesystem locale conserva workbook, mappe, tabelle, esportazioni, log e backup.
 
-I dati reali del censimento sono input privati esterni al repository.
+Codice, database e dati privati occupano directory separate; l'interfaccia può quindi essere sostituita senza migrare lo storico.

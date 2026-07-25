@@ -63,3 +63,22 @@ pre { overflow-x: auto; padding: .8rem; border-radius: .4rem; background: #0f172
   .definition-grid dd { margin-bottom: .45rem; }
   .territory-map-frame { height: 64vh; }
 }
+fieldset { border: 1px solid #cbd5e1; border-radius: .5rem; padding: .7rem; }
+fieldset legend { font-weight: 700; padding: 0 .35rem; }
+.wide { grid-column: 1 / -1; }
+.tag-fieldset { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: center; }
+.tag-list { display: flex; flex-wrap: wrap; gap: .5rem; }
+button.danger, .button.danger { background: #b91c1c; }
+button.secondary { background: #475569; }
+.danger-text { color: #991b1b; font-weight: 750; }
+.overdue-row { background: #fee2e2; }
+.overdue-row td { border-bottom-color: #fecaca; }
+.inline-form.compact { min-width: 0; }
+.notification-card { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.notification-card.active { border-left: 5px solid #b91c1c; }
+.notification-card.resolved { opacity: .7; }
+.role-form { display: grid; gap: .35rem; min-width: 230px; }
+@media (max-width: 700px) {
+  .notification-card { align-items: flex-start; flex-direction: column; }
+  nav { gap: .6rem; }
+}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Notifiche · LMT{% endblock %}
+{% block content %}
+<h1>Notifiche</h1>
+<div class="stack">{% for item in notifications %}<article class="card notification-card {{ 'resolved' if item.resolved_at else 'active' }}">
+<div><strong>{{ item.message }}</strong><p class="muted">{{ item.created_at|local_datetime }}{% if item.resolved_at %} · risolta {{ item.resolved_at|local_datetime }}{% endif %}</p></div>
+{% if not item.read_at %}<form method="post" action="/notifications/{{ item.id }}/read"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button>Segna come letta</button></form>{% endif %}
+</article>{% else %}<p>Nessuna notifica.</p>{% endfor %}</div>
+{% endblock %}

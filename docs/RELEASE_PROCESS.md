@@ -33,3 +33,13 @@ La release è bloccata se:
 - project freeze;
 - eventuale bundle offline;
 - tag Git firmato quando disponibile.
+
+## Manifest
+
+Dopo test e scansione dati:
+
+```bash
+python scripts/generate_release_manifest.py --tests-passed 32
+```
+
+Il manifest esclude sé stesso per evitare ricorsione degli hash. Va rigenerato dopo ogni modifica ai file della release.

@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.5.0 — Pilot hardening e dominio amministrativo
+
+- aggiunte gestione utenti, ruoli, stato e reset password da UI/API/CLI;
+- aggiunte campagne speciali e tag;
+- aggiunta attivazione/disattivazione dei fratelli con protezione dello storico aperto;
+- aggiunta pagina disponibilità ordinata per ultimo rientro;
+- completata pagina notifiche e scheduler locale;
+- aggiunti CSRF, session rotation, cookie HTTPS e security headers;
+- aggiunto rate limit locale del login;
+- aggiunta gestione esplicita timezone `Europe/Rome`;
+- aggiunti Caddy con CA locale, healthcheck e separazione porta app/porta pubblica;
+- aggiunti container non-root e scheduler separato;
+- aggiunti script di inizializzazione, verifica, backup e ripristino;
+- aggiunti test utenti, campagne, disponibilità, timezone e login guard;
+- aggiornati contratti API, CLI e documentazione pilot.
+
 ## 0.4.0 — Generator integration baseline
 
 - incorporato il motore generalizzabile del Generatore di Territori V13;

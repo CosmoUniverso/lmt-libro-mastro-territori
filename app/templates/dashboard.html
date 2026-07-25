@@ -1,10 +1,14 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>Libro mastro</h1>
+<div class="page-heading">
+  <div><h1>Libro mastro</h1><p>Uscite, rientri e stato delle copie.</p></div>
+  {% if notification_count %}<a class="button danger" href="/notifications">{{ notification_count }} avvisi attivi</a>{% endif %}
+</div>
 {% if error %}<p class="error">{{ error }}</p>{% endif %}
 <section class="card">
   <h2>Nuova uscita</h2>
   <form method="post" action="/assignments/checkout" class="form-grid">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <label>Territorio
       <select name="territory_id" required>
       {% for item in territory_cards %}
@@ -25,6 +29,17 @@
       </select>
     </label>
     <label>Data e ora<input type="datetime-local" name="checked_out_at" value="{{ now_local }}" required></label>
+    <label>Campagna
+      <select name="campaign_id">
+        <option value="">Nessuna</option>
+        {% for campaign in campaigns %}<option value="{{ campaign.id }}">{{ campaign.name }}</option>{% endfor %}
+      </select>
+    </label>
+    {% if tags %}
+    <fieldset class="wide tag-fieldset"><legend>Tag</legend>
+      {% for tag in tags %}<label class="check-label"><input type="checkbox" name="tag_ids" value="{{ tag.id }}"> {{ tag.name }}</label>{% endfor %}
+    </fieldset>
+    {% endif %}
     <label class="wide">Note<input name="notes"></label>
     <button>Registra uscita</button>
   </form>
@@ -47,22 +62,26 @@
   <h2>Territori fuori</h2>
   <div class="table-wrap">
   <table>
-    <thead><tr><th>Territorio</th><th>Fratello</th><th>Supporto</th><th>Uscita</th><th>Rientro</th></tr></thead>
+    <thead><tr><th>Territorio</th><th>Fratello</th><th>Supporto</th><th>Campagna/tag</th><th>Uscita</th><th>Fuori da</th><th>Rientro</th></tr></thead>
     <tbody>
-    {% for assignment in active_assignments %}
-      <tr>
+    {% for row in assignment_rows %}
+      {% set assignment = row.assignment %}
+      <tr class="{{ 'overdue-row' if row.overdue else '' }}">
         <td>{{ assignment.territory.number }}</td>
         <td>{{ assignment.person.display_name }}</td>
-        <td>{% for link in assignment.copies if not link.returned_at %}{{ link.copy.kind.value }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
-        <td>{{ assignment.checked_out_at }}</td>
+        <td>{% for link in assignment.copies if not link.returned_at %}{{ 'Fisico' if link.copy.kind.value == 'physical' else 'Digitale' }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
+        <td>{{ assignment.campaign.name if assignment.campaign else '' }}{% if assignment.tags %}<br><span class="muted">{% for tag in assignment.tags %}{{ tag.name }}{% if not loop.last %}, {% endif %}{% endfor %}</span>{% endif %}</td>
+        <td>{{ assignment.checked_out_at|local_datetime }}</td>
+        <td><strong>{{ row.days_out }} giorni</strong>{% if row.overdue %}<br><span class="danger-text">Oltre soglia</span>{% endif %}</td>
         <td>
           <form method="post" action="/assignments/{{ assignment.id }}/return" class="inline-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <input type="datetime-local" name="returned_at" value="{{ now_local }}" required>
             <button>Rientra</button>
           </form>
         </td>
       </tr>
-    {% else %}<tr><td colspan="5">Nessun territorio fuori.</td></tr>{% endfor %}
+    {% else %}<tr><td colspan="7">Nessun territorio fuori.</td></tr>{% endfor %}
     </tbody>
   </table>
   </div>

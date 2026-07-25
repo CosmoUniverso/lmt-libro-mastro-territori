@@ -1,49 +1,62 @@
 # LMT - Libro Mastro Territori
 
-Web app locale per amministrare uscite, rientri, documenti e percorrenza dei territori, con integrazione controllata del **Generatore di Territori**.
+Web app locale per amministrare uscite, rientri, documenti, campagne e percorrenza dei territori, con integrazione controllata del **Generatore di Territori**.
 
 ## Stato
 
-Versione: **0.4.0 development baseline**.
+Versione: **0.5.0 pilot candidate**.
 
-È un progetto eseguibile e testato localmente, ma non è ancora dichiarato production-ready. Prima dell'uso reale restano necessarie la prova sul server Windows/WSL2, PostgreSQL reale, HTTPS/VPN, backup/ripristino e riconciliazione incrementale dei futuri cambiamenti territoriali.
+Il codice applicativo, i test SQLite e le migrazioni sono verificati. Prima di considerarlo production-ready devono ancora essere verificati sul server reale: Docker Compose, PostgreSQL, HTTPS sui dispositivi, concorrenza multiutente, backup/ripristino e comportamento del Generatore con i file privati definitivi.
 
 ## Funzioni implementate
 
-- web app responsive e PWA per Windows, Linux, macOS, Android e iOS;
-- login locale, ruoli e token API;
-- anagrafica fratelli;
-- copie fisiche e digitali;
-- uscite e rientri atomici;
-- prevenzione delle doppie assegnazioni anche nel database;
+- web app responsive/PWA per Windows, Linux, macOS, Android e iOS;
+- login locale con Argon2, sessioni HTTPS, CSRF e limitazione dei tentativi;
+- utenti, ruoli e permessi gestibili da UI, API e CLI;
+- anagrafica fratelli con attivazione/disattivazione;
+- territori con copia fisica e digitale;
+- uscite e rientri atomici con blocco dei doppioni;
+- disponibilità ordinata dal rientro più vecchio al più recente;
+- territori fuori ordinati dall'uscita più vecchia;
 - percorrenza a 6 e 12 mesi;
 - fisico + digitale nella stessa assegnazione conteggiati come **un solo territorio predicato**;
-- segnalazioni oltre tre mesi;
-- API REST e CLI;
+- campagne speciali e tag;
+- notifiche locali oltre tre mesi, deduplicate e visibili agli utenti autorizzati;
+- API REST v1 e CLI;
 - esportazioni CSV/JSON;
-- audit di base;
+- audit delle operazioni principali;
 - integrazione locale del Generatore di Territori V13;
 - fingerprint degli input e rigenerazione solo quando cambiano;
 - import del workbook generato;
 - mappa HTML autonoma con pallini, colori e mesh;
 - tabelle XLSX per territorio;
 - sezione Generatore riservata ad admin e Reparto Territori;
-- storico dei run, report e hash;
 - migrazioni Alembic;
-- deployment Windows + WSL2 + Docker Compose + PostgreSQL;
+- deployment Windows + WSL2 + Docker Compose + PostgreSQL + Caddy HTTPS;
+- backup e ripristino scriptati;
 - documentazione operativa e manutentiva.
+
+## Architettura operativa
+
+```text
+Browser/PWA su LAN o VPN
+          |
+       HTTPS
+          |
+        Caddy
+          |
+     FastAPI/LMT -------- filesystem locale
+          |
+      PostgreSQL
+          |
+ scheduler notifiche
+```
+
+Tutti i dati restano sul server locale. PostgreSQL non è pubblicato in rete. La porta HTTP diretta dell'applicazione è vincolata a `127.0.0.1`; i client usano Caddy su HTTPS.
 
 ## Mappa privata
 
-La mappa non usa servizi cartografici esterni. Contiene:
-
-- un pallino per ogni indirizzo;
-- un colore per ogni territorio;
-- una mesh grafica che collega gli indirizzi appartenenti allo stesso territorio;
-- ricerca, filtro, pan e zoom;
-- una vista generale e una vista per territorio.
-
-La mesh indica l'appartenenza territoriale, non un percorso stradale. Mappe e tabelle sono accessibili soltanto ai ruoli `admin` e `territory_department`.
+La mappa non usa tile, font, CDN o servizi cartografici esterni. Contiene pallini per gli indirizzi, colore per territorio e una mesh grafica. La mesh indica appartenenza territoriale, non un percorso stradale. Mappe, coordinate e tabelle sono accessibili soltanto ai ruoli `admin` e `territory_department`.
 
 ## Collegamento con il Generatore
 
@@ -61,20 +74,7 @@ Censimento privato + cache/grafo locali
    PostgreSQL   mappe HTML   tabelle XLSX
 ```
 
-Nella prima fase LMT può ricreare il catalogo con `bootstrap_reset`, ma soltanto prima della prima uscita registrata. Dopo l'avvio operativo il reset viene bloccato: servirà il riconciliatore incrementale descritto in `docs/generator/INCREMENTAL_RECONCILIATION.md`.
-
-## Vincolo local-only
-
-Il normale funzionamento non dipende da:
-
-- Google, AWS, Azure o altri cloud;
-- Firebase o Supabase cloud;
-- CDN, font o mappe remote;
-- autenticazione esterna;
-- telemetria;
-- storage o backup esterni.
-
-Applicazione, database, documenti, mappe, log e backup rimangono sul server locale. L'accesso esterno previsto è tramite VPN privata.
+Nella prima fase LMT può ricreare il catalogo con `bootstrap_reset`, ma soltanto prima della prima uscita registrata. Dopo l'avvio operativo il reset viene bloccato: i cambiamenti successivi richiedono il riconciliatore incrementale descritto in `docs/generator/INCREMENTAL_RECONCILIATION.md`.
 
 ## Avvio di sviluppo
 
@@ -82,62 +82,63 @@ Richiede Python 3.12+.
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate          # Linux/macOS/WSL2
-# .venv\Scripts\activate         # Windows PowerShell
-python -m pip install -r requirements.txt
+source .venv/bin/activate
+python -m pip install -r requirements-dev.txt
 cp .env.example .env
+# Per sviluppo locale: ENVIRONMENT=development, SESSION_HTTPS_ONLY=false,
+# DATABASE_URL=sqlite:///./data/mastro.db
 python -m alembic upgrade head
 python -m app.cli create-admin --username admin
-python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Aprire `http://localhost:8000`.
+## Avvio pilot sul server
 
-## Configurazione del Generatore
+La procedura completa è in [`docs/PILOT_DEPLOYMENT.md`](docs/PILOT_DEPLOYMENT.md).
 
-I dati reali non devono essere inseriti nel repository. Configurare in `.env` percorsi locali equivalenti a:
-
-```dotenv
-GENERATOR_ENABLED=true
-GENERATOR_INPUT=/srv/lmt/private/generator/Censimento.xlsx
-GENERATOR_CONFIG=/srv/lmt/private/generator/config_locale.json
-GENERATOR_GRAPH=/srv/lmt/private/generator/rete_pedonale.graphml
-GENERATOR_SEED_CACHE=/srv/lmt/private/generator/geocodifica_cache.sqlite
-GENERATOR_WALKING_CACHE=/srv/lmt/private/generator/distanze_pedonali.npz
-```
-
-Comandi:
+Comandi principali dopo avere configurato `.env`:
 
 ```bash
-python -m app.cli generator status --fingerprint
-python -m app.cli generator sync --if-changed
-python -m app.cli generator runs
+./scripts/verify.sh
+docker compose --env-file .env -f deploy/compose.yaml config
+docker compose --env-file .env -f deploy/compose.yaml up -d --build
+docker compose --env-file .env -f deploy/compose.yaml exec app python -m app.cli create-admin --username admin
+docker compose --env-file .env -f deploy/compose.yaml exec app python -m app.cli doctor
 ```
 
-## Test e migrazioni
+## Test verificati
 
-```bash
-python -m pytest -q
-python -m alembic upgrade head
-python -m alembic check
+```text
+32 test automatici superati
+Alembic upgrade: superato
+Alembic check: nessuna differenza non migrata
+Packaging editable: superato
+Compilazione Python: superata
 ```
+
+Docker, PostgreSQL reale e dispositivi client non sono disponibili nell'ambiente di verifica corrente e devono essere provati sul server destinatario.
+
+## Dati privati
+
+Non committare:
+
+- censimento, indirizzi o coordinate reali;
+- cache, grafo o distanze pedonali;
+- workbook e mappe prodotti;
+- `.env`, password, token e database;
+- backup o log contenenti dati operativi.
 
 ## Documentazione
 
 Iniziare da [`docs/00_START_HERE.md`](docs/00_START_HERE.md).
 
-Documenti specifici del collegamento:
+- installazione pilot: [`docs/PILOT_DEPLOYMENT.md`](docs/PILOT_DEPLOYMENT.md)
+- HTTPS locale: [`docs/HTTPS_LOCAL.md`](docs/HTTPS_LOCAL.md)
+- utenti e permessi: [`docs/USER_MANAGEMENT.md`](docs/USER_MANAGEMENT.md)
+- backup/ripristino: [`docs/BACKUP_RESTORE.md`](docs/BACKUP_RESTORE.md)
+- integrazione Generatore: [`docs/generator/INTEGRATION.md`](docs/generator/INTEGRATION.md)
+- riconciliazione futura: [`docs/generator/INCREMENTAL_RECONCILIATION.md`](docs/generator/INCREMENTAL_RECONCILIATION.md)
 
-- [`docs/generator/INTEGRATION.md`](docs/generator/INTEGRATION.md)
-- [`docs/generator/MAP_PRIVACY.md`](docs/generator/MAP_PRIVACY.md)
-- [`docs/generator/AUTOMATIC_SYNC.md`](docs/generator/AUTOMATIC_SYNC.md)
-- [`docs/generator/INCREMENTAL_RECONCILIATION.md`](docs/generator/INCREMENTAL_RECONCILIATION.md)
-- [`docs/generator/PRIVATE_DATA_LAYOUT.md`](docs/generator/PRIVATE_DATA_LAYOUT.md)
+## Licenza e visibilità
 
-## Repository
-
-Nome tecnico previsto: `lmt-libro-mastro-territori`  
-Titolo: **LMT - Libro Mastro Territori**  
-Visibilità consigliata: **privata**.
-
-Non committare censimento, coordinate, cache, grafi, output reali, `.env`, password o backup.
+Non è stata ancora scelta una licenza di distribuzione. Il repository contiene soltanto codice e dati sintetici, ma la visibilità consigliata resta **privata** per ridurre l'esposizione della struttura interna.

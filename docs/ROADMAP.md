@@ -1,35 +1,27 @@
 # Roadmap verso 1.0
 
-## 0.4 — completato come baseline
+## 0.5 — completato come pilot candidate
 
-- integrazione Generatore V13;
-- fingerprint e run;
-- import workbook;
-- indirizzi persistenti;
-- mappe mesh private;
-- tabelle per territorio;
-- API, UI e CLI;
-- reset fail-closed dopo l'inizio operativo;
-- task pianificabile Windows/WSL2;
-- migrazione e test.
-
-## 0.5 — dominio amministrativo
-
-- campagne e tag completi;
+- gestione utenti e ruoli UI/API/CLI;
+- campagne e tag;
 - disattivazione persone;
-- gestione utenti e ruoli dalla UI;
-- notifiche UI complete;
-- filtri e ordinamenti;
-- territori disponibili ordinati dall'ultimo rientro.
+- notifiche UI e scheduler;
+- disponibilità ordinata dall'ultimo rientro;
+- CSRF, rate limit login e security headers;
+- timezone locale esplicita;
+- Caddy HTTPS locale;
+- backup/restore scriptati;
+- container non-root e healthcheck.
 
 ## 0.6 — documenti e condivisione
 
-- anteprima fronte/retro;
+- anteprima fronte/retro definitiva;
 - PDF combinato;
 - export XLSX/PDF;
 - import CSV/XLSX con dry-run;
 - link locali revocabili;
-- audit amministrativo completo.
+- audit amministrativo completo;
+- revoca token API da UI/CLI.
 
 ## 0.7 — riconciliazione incrementale
 
@@ -42,29 +34,29 @@
 - rollback;
 - nessuna modifica dello storico.
 
-## 0.8 — deployment
+## 0.8 — verifica infrastrutturale
 
-- PostgreSQL reale;
-- backup/restore automatici;
-- installer WSL2;
-- servizio all'avvio;
-- HTTPS LAN/VPN;
-- gestione sicura dei segreti;
-- bundle dipendenze offline.
+- prova PostgreSQL reale e concorrenza;
+- prova backup/restore sull'hardware reale;
+- avvio automatico Windows/WSL2;
+- prova HTTPS LAN/VPN;
+- test Windows, Linux, macOS, Android e iOS;
+- test accessibilità e performance.
 
 ## 0.9 — hardening
 
-- CSRF;
-- rate limit login;
-- test concorrenza PostgreSQL;
-- test end-to-end su Windows, Linux, macOS, Android e iOS;
-- accessibilità;
-- performance;
-- SBOM e revisione dipendenze.
+- rate limiter persistente/condiviso;
+- scansione documenti;
+- SBOM;
+- revisione dipendenze e licenze;
+- test sicurezza;
+- cifratura backup automatizzata;
+- osservabilità locale e retention log.
 
 ## 1.0
 
-- prova di ripristino sull'hardware reale;
+- riconciliazione incrementale validata;
+- prova di ripristino superata;
 - manuale amministratore;
 - manuale manutentore;
 - formazione dei due gestori;

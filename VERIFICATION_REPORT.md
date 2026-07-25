@@ -1,93 +1,79 @@
-# Verification report — LMT 0.4.0
+# Rapporto di verifica — LMT v0.5.0 pilot candidate
 
-Data verifica: 2026-07-25
+Data: 2026-07-25
 
-## Codice e test automatici
+## Classificazione
 
-Comando:
+**PILOT_CANDIDATE — non ancora production-ready**
+
+## Regola di percorrenza
+
+Una assegnazione completata vale un solo rientro del territorio:
+
+- fisico: 1;
+- digitale: 1;
+- fisico e digitale nella stessa assegnazione: 1.
+
+Il numero di copie controlla la disponibilità ma non moltiplica la percorrenza.
+
+## Comandi eseguiti
 
 ```bash
+python -m compileall -q app integrations tests
 python -m pytest -q
+python -m alembic upgrade head
+python -m alembic check
+python -m pip install -e . --no-deps --no-build-isolation
+mastro version
+mastro doctor
 ```
 
-Risultato verificato:
+## Risultati riprodotti
 
-- 19 test superati;
-- 0 test falliti;
-- compilazione Python superata per `app`, `alembic` e `tests`.
+```text
+32 passed
+No new upgrade operations detected.
+Packaging editable completato.
+Versione CLI: 0.5.0
+Doctor: database SQLite di sviluppo raggiungibile e data root scrivibile.
+```
 
-Copertura funzionale dei test:
+## Copertura funzionale verificata
 
-- fisico+digitale conteggiati come un'unica assegnazione;
-- blocco doppia uscita;
-- rientro e percorrenza;
-- notifiche;
-- API e login;
-- PWA locale;
-- generazione mappe standalone;
-- import workbook;
-- creazione copie e documenti;
-- blocco reset dopo la prima assegnazione;
-- restrizione mappe e indirizzi ad admin/Reparto Territori.
+- fisico e digitale nella stessa assegnazione conteggiati come un rientro;
+- blocco della doppia assegnazione;
+- rientro e finestre di 6/12 mesi;
+- disponibilità ordinata e territori mai rientrati separati;
+- gestione persone attive/disattive;
+- utenti, ruoli e protezione dell'ultimo amministratore;
+- campagne e tag;
+- notifiche oltre soglia deduplicate;
+- CSRF sui form e session rotation;
+- rate limit del login a livello unitario;
+- timezone locale Europe/Rome;
+- API protette e controllo ruoli;
+- autorizzazione della sezione Generatore;
+- import workbook, reset fail-closed e mappa HTML autonoma;
+- CLI e packaging.
 
-## Migrazioni
+## Verifica dati territoriali precedente mantenuta
 
-Verificato su database SQLite vuoto:
-
-- upgrade `base -> de09008b2848 -> 84d2986f6f51` completato;
-- revisione corrente `84d2986f6f51 (head)`;
-- `python -m alembic check`: nessuna operazione mancante.
-
-## Esecuzione reale del Generatore incorporato
-
-Motore verificato: `13.0.1-alpha`.
-
-Il servizio LMT ha avviato realmente il motore incorporato usando il dataset, la configurazione, il grafo e le cache private V13 disponibili nell'ambiente di verifica.
-
-Risultato riprodotto:
-
-- 191 territori importati;
-- 1.297 indirizzi importati;
-- 28.705 famiglie;
-- 382 copie create;
-- 191 versioni documentali;
-- 191 mappe territoriali HTML;
-- 191 tabelle territoriali XLSX;
-- 1 mappa generale HTML;
-- workbook e log prodotti;
-- versione motore rilevata correttamente;
-- nessun URL HTTP/HTTPS nella mappa generata;
-- nessun uso di `innerHTML` nella mappa generata;
-- seconda sincronizzazione con fonti invariate registrata come `skipped`;
-- durata end-to-end osservata: 23,87 s;
-- memoria massima osservata dal processo di comando: 294.436 KiB.
-
-I risultati V15 dichiarati nei materiali precedenti non sono attribuiti a questa verifica: il motore eseguibile incorporato e riprodotto qui è V13 e genera 191 territori.
-
-## Vincoli verificati nel pacchetto
-
-- dati reali non inclusi nel repository;
-- `.env` escluso;
-- cache, grafi, distanze, database e output reali esclusi;
-- mappe servite solo tramite endpoint autenticati;
-- UI Generatore nascosta e vietata ai viewer;
-- service worker limitato agli asset statici.
+La baseline v0.4 aveva riprodotto l'integrazione con i file locali disponibili, dichiarando 28.705 famiglie, 1.297 indirizzi/unità e output territoriali importabili. Le modifiche v0.5 non cambiano il motore V13 né il contratto di importazione; il run completo non è stato rieseguito durante questo hardening.
 
 ## Non verificato in questo ambiente
 
 Dati insufficienti per verificare:
 
-- PostgreSQL 17 reale;
-- Docker Compose;
-- installazione su Windows/WSL2 destinatario;
-- Windows Task Scheduler;
-- HTTPS e VPN finali;
-- accesso da dispositivi Windows, Linux, macOS, Android e iOS reali;
-- concorrenza multiutente su PostgreSQL;
-- backup/ripristino su HDD o partizione reale;
-- riconciliazione incrementale, non ancora implementata;
-- hardening production-ready.
+- Docker/Compose e immagini reali;
+- PostgreSQL 17;
+- vincolo anti-doppione sotto concorrenza multiutente PostgreSQL;
+- Caddy e installazione della CA sui dispositivi;
+- firewall Windows, LAN e VPN;
+- backup e ripristino reali;
+- avvio automatico dopo riavvio;
+- browser Android, iOS, Windows, Linux e macOS;
+- Generatore con la prossima versione del censimento.
 
-## Classificazione
+## Decisione
 
-`DEVELOPMENT_BASELINE` — eseguibile e riprodotta, non production-ready.
+Il codice può essere pubblicato nel repository e installato sul server per un collaudo pilot. Prima di registrare dati operativi reali devono essere superati i gate di `docs/PILOT_DEPLOYMENT.md`.

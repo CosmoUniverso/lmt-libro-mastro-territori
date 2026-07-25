@@ -1,36 +1,54 @@
-# Project freeze — LMT 0.4.0
+# Congelamento baseline v0.5.0 pilot candidate
 
-Data: 2026-07-25
+Data baseline: 2026-07-25
 
-## Classificazione
+## Decisioni congelate
 
-`DEVELOPMENT_BASELINE` — non production-ready.
+1. Client principale: web app responsive/PWA.
+2. Server: Windows + WSL2 + container locali.
+3. Pilot e produzione: PostgreSQL locale.
+4. Sviluppo e test: SQLite ammesso.
+5. HTTPS: Caddy con CA interna distribuita ai dispositivi autorizzati.
+6. Nessun servizio cloud necessario al runtime.
+7. Accesso remoto esclusivamente tramite VPN privata.
+8. Ogni territorio possiede una copia fisica e una digitale.
+9. Una copia non può essere assegnata due volte contemporaneamente.
+10. Una assegnazione che comprende entrambe le copie conta una sola volta nella percorrenza.
+11. La percorrenza misura quante volte il territorio è stato predicato e completamente rientrato.
+12. Finestre standard: ultimi 6 mesi e ultimi 12 mesi di calendario.
+13. UI, API e CLI usano gli stessi servizi applicativi.
+14. Database, file persistenti e dati privati sono separati dal codice.
+15. Il Generatore è integrato tramite contratto di importazione versionato.
+16. La mappa privata è HTML autonoma, senza tile o richieste Internet.
+17. Mappe, tabelle e sezione Generatore sono limitate ad admin e Reparto Territori.
+18. `bootstrap_reset` è ammesso solo prima della prima assegnazione.
+19. Dopo l'avvio operativo, modifiche territoriali richiedono riconciliazione incrementale.
+20. Il repository contiene soltanto codice, documentazione e dati sintetici.
 
-## Funzioni congelate
+## Stato verificato
 
-- modello utenti/ruoli/persone;
-- territori e copie;
-- uscite/rientri;
-- percorrenza 6/12 mesi con conteggio per assegnazione;
-- notifiche oltre soglia;
-- API/CLI/PWA;
-- Generatore V13 incorporato;
-- run, fingerprint e import;
-- mappe mesh autonome;
-- tabelle XLSX;
-- autorizzazione mappe admin/Reparto Territori;
-- blocco del reset dopo la prima assegnazione;
-- migrazioni fino a `84d2986f6f51`;
-- deployment WSL2/Docker Compose.
+- 32 test automatici superati;
+- compilazione Python superata;
+- packaging editable superato;
+- migrazione Alembic applicata e allineata ai modelli;
+- login, CSRF, ruoli, utenti, campagne, tag e notifiche presenti;
+- anti-doppione e regola percorrenza coperti dai test;
+- integrazione Generatore e mappe autonome coperte da test;
+- configurazione Docker/Caddy presente;
+- script backup/ripristino presenti;
+- dati sensibili esclusi dal repository.
 
-## Limite intenzionale
+## Verifiche ancora obbligatorie sul server reale
 
-La modalità `incremental` non è implementata. Dopo l'inizio operativo, modifiche al censimento vengono rifiutate in modalità bootstrap. Non aggirare il blocco cancellando assegnazioni o modificando il database.
+- build e avvio Docker Compose;
+- PostgreSQL 17 e test concorrenza;
+- HTTPS e fiducia CA su dispositivi reali;
+- accesso LAN e VPN;
+- Generatore con file privati definitivi;
+- backup e ripristino su hardware separato;
+- riavvio Windows/WSL2 e ripartenza servizi;
+- test browser Windows, Linux, macOS, Android e iOS.
 
-## Dati esclusi
+## Confine della baseline
 
-Nessun censimento, indirizzo reale, coordinata, cache, grafo, matrice distanze o output reale è incluso nella release/repository.
-
-## Prossimo gate
-
-Implementare staging e riconciliazione incrementale prima di attivare aggiornamenti automatici su un archivio già operativo.
+La baseline permette un pilot controllato solo dopo i gate infrastrutturali. Non è ancora una release production-ready e non implementa la riconciliazione incrementale post-avvio.

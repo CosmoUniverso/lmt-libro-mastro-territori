@@ -5,6 +5,7 @@ from pydantic import BaseModel, Field
 
 
 CopyKindLiteral = Literal["physical", "digital"]
+RoleNameLiteral = Literal["admin", "territory_department", "operator", "viewer"]
 
 
 class CheckoutRequest(BaseModel):
@@ -14,6 +15,7 @@ class CheckoutRequest(BaseModel):
     checked_out_at: datetime
     notes: str | None = None
     campaign_id: str | None = None
+    tag_ids: list[str] = Field(default_factory=list, max_length=50)
 
 
 class ReturnRequest(BaseModel):
@@ -29,6 +31,40 @@ class TerritoryCreate(BaseModel):
 class PersonCreate(BaseModel):
     display_name: str = Field(min_length=1, max_length=200)
     notes: str | None = None
+
+
+class PersonStatusUpdate(BaseModel):
+    active: bool
+
+
+class CampaignCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=200)
+    description: str | None = None
+    starts_at: datetime | None = None
+    ends_at: datetime | None = None
+
+
+class CampaignStatusUpdate(BaseModel):
+    active: bool
+
+
+class TagCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
+
+
+class UserCreate(BaseModel):
+    username: str = Field(min_length=1, max_length=100)
+    password: str = Field(min_length=10, max_length=256)
+    email: str | None = Field(default=None, max_length=255)
+    roles: list[RoleNameLiteral] = Field(default_factory=lambda: ["viewer"], min_length=1)
+
+
+class UserRolesUpdate(BaseModel):
+    roles: list[RoleNameLiteral] = Field(min_length=1)
+
+
+class UserStatusUpdate(BaseModel):
+    active: bool
 
 
 class GeneratorRunRequest(BaseModel):

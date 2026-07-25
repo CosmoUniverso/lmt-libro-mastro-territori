@@ -8,9 +8,11 @@ from app.models import (
     Assignment,
     AssignmentCopy,
     AssignmentStatus,
+    Campaign,
     CopyKind,
     Notification,
     Person,
+    Tag,
     Territory,
     TerritoryCopy,
 )
@@ -48,6 +50,7 @@ def checkout(
     actor_user_id: str | None,
     notes: str | None = None,
     campaign_id: str | None = None,
+    tag_ids: list[str] | None = None,
 ) -> Assignment:
     checked_out_at = _aware(checked_out_at)
     kinds = _kinds(copy_kinds)
@@ -61,6 +64,18 @@ def checkout(
         raise ValueError("Territorio non trovato o disattivato")
     if not person or not person.is_active:
         raise ValueError("Persona non trovata o disattivata")
+
+    campaign = None
+    if campaign_id:
+        campaign = db.get(Campaign, campaign_id)
+        if not campaign or not campaign.is_active:
+            raise ValueError("Campagna non trovata o archiviata")
+    tags = []
+    if tag_ids:
+        unique_tag_ids = list(dict.fromkeys(tag_ids))
+        tags = db.scalars(select(Tag).where(Tag.id.in_(unique_tag_ids))).all()
+        if len(tags) != len(unique_tag_ids):
+            raise ValueError("Uno o più tag non esistono")
 
     selected = [copy for copy in territory.copies if copy.kind in kinds and copy.is_active]
     if len(selected) != len(kinds):
@@ -81,12 +96,13 @@ def checkout(
     assignment = Assignment(
         territory_id=territory.id,
         person_id=person.id,
-        campaign_id=campaign_id,
+        campaign_id=campaign.id if campaign else None,
         checked_out_at=checked_out_at,
         status=AssignmentStatus.open,
         notes=notes,
         created_by_user_id=actor_user_id,
     )
+    assignment.tags = tags
     db.add(assignment)
     db.flush()
     for copy in selected:
@@ -108,6 +124,8 @@ def checkout(
             "person": person.display_name,
             "copy_kinds": [kind.value for kind in kinds],
             "checked_out_at": checked_out_at.isoformat(),
+            "campaign_id": campaign.id if campaign else None,
+            "tag_ids": [tag.id for tag in tags],
         },
     )
     try:

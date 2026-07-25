@@ -1,3 +1,4 @@
+import re
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
@@ -33,9 +34,11 @@ def test_generator_api_is_limited_to_admin_and_territory_department(db, api_toke
 def test_generator_web_section_is_hidden_and_forbidden_for_viewer(db):
     _viewer(db)
     with TestClient(app) as client:
+        page = client.get("/login")
+        token = re.search(r'name="csrf_token" value="([^"]+)"', page.text).group(1)
         login = client.post(
             "/login",
-            data={"username": "viewer", "password": "password"},
+            data={"username": "viewer", "password": "password", "csrf_token": token},
             follow_redirects=False,
         )
         assert login.status_code == 303

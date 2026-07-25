@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Utenti · LMT{% endblock %}
+{% block content %}
+<h1>Utenti e permessi</h1>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+<section class="card"><h2>Nuovo utente</h2><form method="post" action="/admin/users" class="form-grid">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<label>Nome utente<input name="username" autocomplete="off" required></label><label>Email opzionale<input type="email" name="email"></label><label>Password iniziale<input type="password" name="password" minlength="10" autocomplete="new-password" required></label>
+<fieldset class="wide tag-fieldset"><legend>Ruoli</legend>{% for role in roles %}<label class="check-label"><input type="checkbox" name="role_names" value="{{ role.name }}" {% if role.name == 'viewer' %}checked{% endif %}> {{ role.name }}</label>{% endfor %}</fieldset><button>Crea utente</button>
+</form></section>
+<div class="table-wrap"><table><thead><tr><th>Utente</th><th>Stato</th><th>Ruoli</th><th>Azioni</th></tr></thead><tbody>{% for item in users %}<tr><td>{{ item.username }}{% if item.email %}<br><span class="muted">{{ item.email }}</span>{% endif %}</td><td>{{ 'Attivo' if item.is_active else 'Disattivato' }}</td><td>
+<form method="post" action="/admin/users/{{ item.id }}/roles" class="role-form"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">{% for role in roles %}<label class="check-label"><input type="checkbox" name="role_names" value="{{ role.name }}" {% if item.has_role(role.name) %}checked{% endif %}> {{ role.name }}</label>{% endfor %}<button>Salva ruoli</button></form>
+</td><td><form method="post" action="/admin/users/{{ item.id }}/status"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="active" value="{{ 'false' if item.is_active else 'true' }}"><button class="{{ 'danger' if item.is_active else 'secondary' }}">{{ 'Disattiva' if item.is_active else 'Riattiva' }}</button></form></td></tr>{% endfor %}</tbody></table></div>
+<p class="muted">Il reset password è disponibile da CLI per evitare di mostrare credenziali temporanee nella pagina.</p>
+{% endblock %}
