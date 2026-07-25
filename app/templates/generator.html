@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Territori e mappa · LMT{% endblock %}
+{% block content %}
+<h1>Territori, generazione e mappa</h1>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+{% if message %}<p class="success">{{ message }}</p>{% endif %}
+
+<section class="stats">
+  <article class="card"><strong>{{ latest.report.territories if latest else 0 }}</strong><span>Territori pubblicati</span></article>
+  <article class="card"><strong>{{ latest.report.addresses if latest else 0 }}</strong><span>Indirizzi pubblicati</span></article>
+  <article class="card"><strong>{{ latest.report.families if latest else 0 }}</strong><span>Famiglie</span></article>
+</section>
+
+<section class="card">
+  <h2>Stato integrazione</h2>
+  <dl class="definition-grid">
+    <dt>Abilitata</dt><dd>{{ 'Sì' if configuration.enabled else 'No' }}</dd>
+    <dt>Pronta</dt><dd>{{ 'Sì' if configuration.ready else 'No' }}</dd>
+    <dt>Modalità automatica</dt><dd>{{ configuration.auto_mode }}</dd>
+    {% if configuration.error %}<dt>Problema</dt><dd class="warning-text">{{ configuration.error }}</dd>{% endif %}
+  </dl>
+  {% if configuration.paths %}
+  <details><summary>Percorsi locali configurati</summary><pre>{% for name,path in configuration.paths.items() %}{{ name }}={{ path }}
+{% endfor %}</pre></details>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Aggiornamento dal censimento</h2>
+  <p>La baseline implementa il reset iniziale completo. È consentito soltanto finché non esiste alcuna uscita nello storico. Dopo l'avvio operativo il sistema blocca il reset e richiede il futuro riconciliatore incrementale.</p>
+  <form method="post" action="/generator/sync" class="form-grid">
+    <label class="check-label"><input type="checkbox" name="if_changed" value="true" checked> Esegui solo se input, configurazione, grafo o cache sono cambiati</label>
+    <label class="check-label"><input type="checkbox" name="force" value="true"> Forza la rigenerazione anche con impronta invariata</label>
+    <button {% if not configuration.ready %}disabled{% endif %}>Sincronizza e pubblica</button>
+  </form>
+</section>
+
+{% if latest %}
+<section class="card">
+  <h2>Versione pubblicata</h2>
+  <p>Esecuzione {{ latest.id }} · {{ latest.completed_at }} · Generatore {{ latest.generator_version or 'non dichiarato' }}</p>
+  <div class="actions">
+    <a class="button" href="/generator/map" target="_blank" rel="noopener">Apri mappa generale</a>
+  </div>
+  <p class="muted">La mappa è un HTML autonomo senza tile, CDN, font o richieste esterne.</p>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>Ultime esecuzioni</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Avvio</th><th>Stato</th><th>Modalità</th><th>Territori</th><th>Indirizzi</th><th>Errore</th></tr></thead>
+    <tbody>
+    {% for run in runs %}
+      <tr>
+        <td>{{ run.started_at }}</td>
+        <td><span class="badge badge-{{ run.status.value }}">{{ run.status.value }}</span></td>
+        <td>{{ run.mode.value }}</td>
+        <td>{{ run.report.get('territories', '') }}</td>
+        <td>{{ run.report.get('addresses', '') }}</td>
+        <td class="wrap-cell">{{ run.error_message or '' }}</td>
+      </tr>
+    {% else %}<tr><td colspan="6">Nessuna esecuzione registrata.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% endblock %}

@@ -1,0 +1,26 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+data/
+private/
+local-data/
+*.db
+*.sqlite
+*.sqlite3
+*.npz
+*.graphml
+htmlcov/
+.coverage
+.DS_Store
+Thumbs.db
+
+# Dati territoriali reali e output generati: non devono entrare nel repository.
+*Censimento*.xlsx
+*Territori_generati*.xlsx
+*Territori_mappa*.html
+*geocodifica_cache*
+*distanze_pedonali*
+*rete_pedonale*
+integrations/generatore_territori/private/

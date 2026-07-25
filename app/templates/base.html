@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17324d">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="stylesheet" href="/static/app.css">
+  <title>{% block title %}LMT - Libro Mastro Territori{% endblock %}</title>
+</head>
+<body>
+<header>
+  <div class="brand">LMT · Libro Mastro Territori</div>
+  {% if user %}
+  <nav>
+    <a href="/dashboard">Home</a>
+    <a href="/circulation">Percorrenza</a>
+    <a href="/people">Fratelli</a>
+    {% if user.has_role('admin', 'territory_department') %}<a href="/generator">Territori e mappa</a>{% endif %}
+    <a href="/api/docs">API</a>
+    <form action="/logout" method="post"><button class="link-button">Esci</button></form>
+  </nav>
+  {% endif %}
+</header>
+<main>{% block content %}{% endblock %}</main>
+<script>
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/static/service-worker.js');
+</script>
+</body>
+</html>

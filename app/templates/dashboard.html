@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Libro mastro</h1>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+<section class="card">
+  <h2>Nuova uscita</h2>
+  <form method="post" action="/assignments/checkout" class="form-grid">
+    <label>Territorio
+      <select name="territory_id" required>
+      {% for item in territory_cards %}
+        <option value="{{ item.territory.id }}">{{ item.territory.number }}</option>
+      {% endfor %}
+      </select>
+    </label>
+    <label>Fratello
+      <select name="person_id" required>
+      {% for person in people %}<option value="{{ person.id }}">{{ person.display_name }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Supporto
+      <select name="support">
+        <option value="physical">Fisico</option>
+        <option value="digital">Digitale</option>
+        <option value="both">Entrambi</option>
+      </select>
+    </label>
+    <label>Data e ora<input type="datetime-local" name="checked_out_at" value="{{ now_local }}" required></label>
+    <label class="wide">Note<input name="notes"></label>
+    <button>Registra uscita</button>
+  </form>
+</section>
+
+<section>
+  <h2>Stato territori</h2>
+  <div class="territory-grid">
+  {% for item in territory_cards %}
+    <article class="territory-card">
+      {% if can_view_maps %}<a class="territory-number territory-link" href="/territories/{{ item.territory.id }}">{{ item.territory.number }}</a>{% else %}<strong class="territory-number">{{ item.territory.number }}</strong>{% endif %}
+      <span class="status {{ 'ok' if item.states.physical else 'busy' }}">Fisico</span>
+      <span class="status {{ 'ok' if item.states.digital else 'busy' }}">Digitale</span>
+    </article>
+  {% endfor %}
+  </div>
+</section>
+
+<section>
+  <h2>Territori fuori</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Territorio</th><th>Fratello</th><th>Supporto</th><th>Uscita</th><th>Rientro</th></tr></thead>
+    <tbody>
+    {% for assignment in active_assignments %}
+      <tr>
+        <td>{{ assignment.territory.number }}</td>
+        <td>{{ assignment.person.display_name }}</td>
+        <td>{% for link in assignment.copies if not link.returned_at %}{{ link.copy.kind.value }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
+        <td>{{ assignment.checked_out_at }}</td>
+        <td>
+          <form method="post" action="/assignments/{{ assignment.id }}/return" class="inline-form">
+            <input type="datetime-local" name="returned_at" value="{{ now_local }}" required>
+            <button>Rientra</button>
+          </form>
+        </td>
+      </tr>
+    {% else %}<tr><td colspan="5">Nessun territorio fuori.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endblock %}

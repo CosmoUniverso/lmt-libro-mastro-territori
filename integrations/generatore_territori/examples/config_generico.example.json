@@ -1,0 +1,10 @@
+{
+  "name": "Profilo generico - personalizzare",
+  "service_bbox": null,
+  "street_aliases": {},
+  "manual_coordinates": {},
+  "locked_zones": [],
+  "component_merges": [],
+  "borrow_rules": [],
+  "satellite_donor_preferences": {}
+}

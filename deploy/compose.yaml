@@ -1,0 +1,47 @@
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: mastro
+      POSTGRES_USER: mastro
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ${LMT_POSTGRES_PATH:-postgres_data}:/var/lib/postgresql/data
+    networks: [internal]
+
+  app:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    restart: unless-stopped
+    depends_on: [db]
+    environment:
+      DATABASE_URL: postgresql+psycopg://mastro:${POSTGRES_PASSWORD}@db:5432/mastro
+      SECRET_KEY: ${SECRET_KEY}
+      DATA_ROOT: /data
+      AUTO_CREATE_SCHEMA: "false"
+      SESSION_HTTPS_ONLY: ${SESSION_HTTPS_ONLY:-false}
+      GENERATOR_ENABLED: ${GENERATOR_ENABLED:-false}
+      GENERATOR_PYTHON: python
+      GENERATOR_SCRIPT: /app/integrations/generatore_territori/engine/territori_migliorato_v13.py
+      GENERATOR_INPUT: /private/generator/Censimento.xlsx
+      GENERATOR_CONFIG: /private/generator/config_locale.json
+      GENERATOR_GRAPH: /private/generator/rete_pedonale.graphml
+      GENERATOR_SEED_CACHE: /private/generator/geocodifica_cache.sqlite
+      GENERATOR_WALKING_CACHE: /private/generator/distanze_pedonali.npz
+      GENERATOR_SHEET: ${GENERATOR_SHEET:-Master indirizzi}
+      GENERATOR_CITY: ${GENERATOR_CITY:-Milano}
+      GENERATOR_COUNTRY: ${GENERATOR_COUNTRY:-Italia}
+    volumes:
+      - ${LMT_DATA_PATH:-./local-data}:/data
+      - ${LMT_GENERATOR_PRIVATE_PATH:-./private/generator}:/private/generator:ro
+    ports:
+      - "${LMT_BIND_ADDRESS:-127.0.0.1}:8000:8000"
+    networks: [internal]
+
+networks:
+  internal:
+
+volumes:
+  postgres_data:

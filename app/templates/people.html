@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Fratelli</h1>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+{% if user.has_role('admin') %}
+<section class="card">
+  <form method="post" action="/people" class="form-grid">
+    <label>Nome<input name="display_name" required></label>
+    <label>Note<input name="notes"></label>
+    <button>Aggiungi</button>
+  </form>
+</section>
+{% endif %}
+<div class="table-wrap"><table>
+<thead><tr><th>Nome</th><th>Stato</th><th>Note</th></tr></thead>
+<tbody>{% for person in people %}<tr><td>{{ person.display_name }}</td><td>{{ 'Attivo' if person.is_active else 'Disattivato' }}</td><td>{{ person.notes or '' }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

@@ -1,0 +1,354 @@
+{
+  "project": "Mastro Territori",
+  "version": "0.3.0",
+  "status": "development-baseline",
+  "generated_at": "2026-07-25T13:43:44.113861+00:00",
+  "counting_rule": "one_completed_assignment_equals_one_return_regardless_of_copy_count",
+  "files": [
+    {
+      "path": ".env.example",
+      "size": 240,
+      "sha256": "bb7dbc0d7d2c9f76c3f96e2275c8aed23c0c3c72ead87322fcce946ed18c74df"
+    },
+    {
+      "path": ".gitignore",
+      "size": 85,
+      "sha256": "5932342ba77de5a6756a248d4ad418e417a83a2b2c2af95b01c4cbdda03bcf47"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "size": 501,
+      "sha256": "c49fcc8c78bda7f8a7cb07301ab0fa013d14056102c4621f2d89ee37bafa95a5"
+    },
+    {
+      "path": "PROJECT_FREEZE.md",
+      "size": 1179,
+      "sha256": "60bab2cf44e52d287ad7c1286ed520ae99bdd8fa5943c731fcdabe1b4a866955"
+    },
+    {
+      "path": "README.md",
+      "size": 2417,
+      "sha256": "1d6df00c9ddd3fb57ff8a70ca7e185860c7fffe544b1b84988de536559f94aa7"
+    },
+    {
+      "path": "VERIFICATION_REPORT.md",
+      "size": 2228,
+      "sha256": "4b8594d5f016c60da7078d15291824bca4afb1ad1c92d54b53fee6b2d9439c34"
+    },
+    {
+      "path": "alembic/env.py",
+      "size": 1108,
+      "sha256": "477bca4d14d25f4a2f881ff9b1d3867340ca2754572fd148287221700d84edda"
+    },
+    {
+      "path": "alembic/script.py.mako",
+      "size": 593,
+      "sha256": "c20f6ab92d4ed36d77fbccb82bc410cd2ced42f2c162eebb43ddd45ae93dd90e"
+    },
+    {
+      "path": "alembic/versions/de09008b2848_initial_schema.py",
+      "size": 12383,
+      "sha256": "bb33b949a66f397d73bdf367c7eaaf00cc42708ed5a866edb6b035a595645116"
+    },
+    {
+      "path": "alembic.ini",
+      "size": 572,
+      "sha256": "5a19f996dfda1975af75b304386c8a61b1c8e644fd147f7eb0ce549861f1fbdb"
+    },
+    {
+      "path": "app/__init__.py",
+      "size": 22,
+      "sha256": "df0544b36403ffb39c4e50fdedc65d09e8b37768546c927419e20ef304088eb9"
+    },
+    {
+      "path": "app/api/__init__.py",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "app/api/router.py",
+      "size": 5089,
+      "sha256": "0bd16e18c0990d98def4805625f2d2744c746fbe40c23b26c181625cee372ff2"
+    },
+    {
+      "path": "app/auth.py",
+      "size": 1337,
+      "sha256": "30345967f52a9f75f7946259e1f48686ebdaa2c916a61b2fed918ceb3d76f13b"
+    },
+    {
+      "path": "app/bootstrap.py",
+      "size": 523,
+      "sha256": "72970b76721897d6864f7ae378f6d08d71ee72bdc94f541ef44a7a661f510269"
+    },
+    {
+      "path": "app/cli.py",
+      "size": 6506,
+      "sha256": "6b1fb69a3e42341370bafe148e0d14c75ba56ac2e0520c98fd22c5c25c79d8ce"
+    },
+    {
+      "path": "app/config.py",
+      "size": 869,
+      "sha256": "ab08abaecd8f02fb6ad299eee42a680cc3ca253d434e51e17165ae33387b43c6"
+    },
+    {
+      "path": "app/db.py",
+      "size": 796,
+      "sha256": "b22ff8858a0a93628ad0219927edd1e0eb364baebf2ab15e03898efa6e22bfc0"
+    },
+    {
+      "path": "app/main.py",
+      "size": 1076,
+      "sha256": "0cbfa6243d55654d4f8814249e0b26a87e6fdcdcca55123c6d76567403c5306d"
+    },
+    {
+      "path": "app/models.py",
+      "size": 11411,
+      "sha256": "df1073f1b0a8abca37c6d548bcb4dc51c8959439f61a28f287bf3ecf1f967e3c"
+    },
+    {
+      "path": "app/schemas.py",
+      "size": 720,
+      "sha256": "664b3d8bf93d8b8f52a2e51fe58d2f8a015912d9427e7808e4d438898a9fcc68"
+    },
+    {
+      "path": "app/security.py",
+      "size": 1317,
+      "sha256": "b4aab00eb3ba509c90c542c450354046fb677b99f3a35b0a6a33add6e82e041d"
+    },
+    {
+      "path": "app/services/__init__.py",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "app/services/assignments.py",
+      "size": 5855,
+      "sha256": "72d76ebf8ff70483980e0cca1e61cb01ca862b5424d7420885f8399d46feddd8"
+    },
+    {
+      "path": "app/services/audit.py",
+      "size": 476,
+      "sha256": "a6c1baaaa0abb55de19145415ebcfb61e20016975692742f1318e8b09a6d4f5f"
+    },
+    {
+      "path": "app/services/catalog.py",
+      "size": 1756,
+      "sha256": "9b9a5ce2edeac57b34da57c3551f60fd4dbfe7b2a828819ff00dbbba73d4e598"
+    },
+    {
+      "path": "app/services/circulation.py",
+      "size": 2719,
+      "sha256": "3d1760e1db0ebe3af1895e1a57c2170f0827845070a72e68c3ad47db3406fe56"
+    },
+    {
+      "path": "app/services/exports.py",
+      "size": 914,
+      "sha256": "8a3a2958a9c4722d1a269b7d6c4b50e10eb39d914e23aac7fc6ba4671b32a8f2"
+    },
+    {
+      "path": "app/services/notifications.py",
+      "size": 1778,
+      "sha256": "4d5c381cd3650f6591c03027f34eb00081dd298487e74a5216b7395f096b0a02"
+    },
+    {
+      "path": "app/static/app.css",
+      "size": 2464,
+      "sha256": "39e5370ef1e0fc2cd76c4722523aa4c50e50778b35a5d250fe19108ac236eecc"
+    },
+    {
+      "path": "app/static/manifest.webmanifest",
+      "size": 179,
+      "sha256": "9eaf2f8d91d37622f10b38c52d7cb5e6fa5931e760bdc1de197d0504422baffe"
+    },
+    {
+      "path": "app/static/service-worker.js",
+      "size": 404,
+      "sha256": "1db71d803b5a5b2acb87d291e66a44e826a5e63afff950fa043018da9c65ac6b"
+    },
+    {
+      "path": "app/templates/base.html",
+      "size": 894,
+      "sha256": "5654ae44840377b73de11c8e5ab1e618f56c0235986ec947a27d1d8a7cac8f29"
+    },
+    {
+      "path": "app/templates/circulation.html",
+      "size": 1198,
+      "sha256": "922e06f9bc41ac846ffb3521e7c495f38f98b5228ebc9709a0b1f6376b72eb97"
+    },
+    {
+      "path": "app/templates/dashboard.html",
+      "size": 2574,
+      "sha256": "c720e23ef39c8a43e2ebc4c5d77e1d361937e6e82ef2bbf5156aafb659034b3d"
+    },
+    {
+      "path": "app/templates/login.html",
+      "size": 524,
+      "sha256": "491f9c01630719e73238d172305cb78150795f0ea934ef46378e9eed021ad738"
+    },
+    {
+      "path": "app/templates/people.html",
+      "size": 721,
+      "sha256": "1f8a33aaab435f7a9798424a6f49999a2d894935733de97dd69a03870c1aec8b"
+    },
+    {
+      "path": "app/web/__init__.py",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "app/web/router.py",
+      "size": 7929,
+      "sha256": "88fb72311de7f6f9600ed599ddcd10b27d0aa449b3de0532d5a53602dc303cb0"
+    },
+    {
+      "path": "deploy/Dockerfile",
+      "size": 239,
+      "sha256": "99231db8df148d55d0830c8d20dd078289a168bedc8dae7aed73bd165fc98f18"
+    },
+    {
+      "path": "deploy/compose.yaml",
+      "size": 788,
+      "sha256": "53ebbc75f717ff155620f73ed6f552f2173c9571be85097cc52c3e7d44625357"
+    },
+    {
+      "path": "deploy/windows/install-wsl2.ps1",
+      "size": 185,
+      "sha256": "b9e7da0c0e21859c006d0a941211a6298e063fa36ddbbbf90694c55d8b70d87b"
+    },
+    {
+      "path": "docs/00_START_HERE.md",
+      "size": 891,
+      "sha256": "415deca517d4338890b724e68a140e5763b4d295ecd93c09b14f88f3c6b14875"
+    },
+    {
+      "path": "docs/API.md",
+      "size": 624,
+      "sha256": "c466a86483dad19b852dbf985cb73e6d97f4bc1d73c881a1aedd9aad43249107"
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "size": 931,
+      "sha256": "e165dd9c7d42a941ee23976966a5c6fda488e7ec638952011738474fd84b1b35"
+    },
+    {
+      "path": "docs/BACKUP_RESTORE.md",
+      "size": 679,
+      "sha256": "688b3396c6230659f9bc1c437dc2ae859ad0d978a913efae917f24216e62fa98"
+    },
+    {
+      "path": "docs/CLI.md",
+      "size": 695,
+      "sha256": "284922bdca9cd2e7ceca4c9c7a93072f223fb21ff4d532d7a9177cb25ba295f9"
+    },
+    {
+      "path": "docs/DOMAIN.md",
+      "size": 809,
+      "sha256": "4932a2445531d6a8f3fb3b4e0ed8b68c5a8fab357c1a86308189210d7019f5c2"
+    },
+    {
+      "path": "docs/MAINTENANCE.md",
+      "size": 831,
+      "sha256": "0f582dd2440fe14a39354064409f28f3232bd41613e1a78efa95bb8d9c14b292"
+    },
+    {
+      "path": "docs/OFFLINE_OPERATION.md",
+      "size": 1117,
+      "sha256": "80d51b01d85e971b2b7c59ac04d8dac03926d707843f7d66046cdc9ffac266f7"
+    },
+    {
+      "path": "docs/OPERATIONS_WSL2.md",
+      "size": 847,
+      "sha256": "fce475df9113949445b70c638e18b40987622f7c1e4db8845a8172963d495b69"
+    },
+    {
+      "path": "docs/ROADMAP.md",
+      "size": 931,
+      "sha256": "478be6600fe036f93e3f5031ca4941b73b4b76438730c89f57ffed9151fe4ae0"
+    },
+    {
+      "path": "docs/SECURITY.md",
+      "size": 538,
+      "sha256": "641e3c1f6d2dfa3e33d5ec019357010cc2cda49c96bd0dd4c8b6a2346af14a0f"
+    },
+    {
+      "path": "docs/adr/ADR-001-WEB-PWA.md",
+      "size": 457,
+      "sha256": "de4164508b90a194a86e7dcf25464618ac3857b7e9b5c1bc01b6db317eb483b8"
+    },
+    {
+      "path": "docs/adr/ADR-002-CIRCULATION-COUNT.md",
+      "size": 377,
+      "sha256": "de5af5c9253c14b3b9ef5e0e78879d648bf1d4881a74bc9e796b70c2dfa970b9"
+    },
+    {
+      "path": "docs/adr/ADR-003-LOCAL-ONLY.md",
+      "size": 232,
+      "sha256": "20e07a65885897642246315df114d1f409b65c7a90ff54621848167fe056b2bd"
+    },
+    {
+      "path": "pyproject.toml",
+      "size": 287,
+      "sha256": "9fa89cdeab87c2255e28c18d0df1b633fc4c0ea4088d4637cb5e8a83745c1465"
+    },
+    {
+      "path": "requirements.txt",
+      "size": 327,
+      "sha256": "8ed889b15c16199569ea4467e24f47ef15f46804c6093462f4b17904ec31adaa"
+    },
+    {
+      "path": "scripts/prepare_offline_bundle.sh",
+      "size": 457,
+      "sha256": "ae0559de3b70bbcaf3737812551c80866b281329298c1be8194c37f8b15552d6"
+    },
+    {
+      "path": "scripts/run_dev.ps1",
+      "size": 125,
+      "sha256": "b2fed4d67339147fe513f743d97efe99155ad4341d6e55a1cea0e2700dea5a16"
+    },
+    {
+      "path": "scripts/run_dev.sh",
+      "size": 126,
+      "sha256": "7c941ebae9e171f885957b0ebf1b8ef556cd3e49445680d4237ca13e2fd71685"
+    },
+    {
+      "path": "tests/conftest.py",
+      "size": 1075,
+      "sha256": "3b3af239c5dda2f3831a7cb147467ec80b9c324c7f5d7b44003edb66ac449087"
+    },
+    {
+      "path": "tests/test_api.py",
+      "size": 771,
+      "sha256": "10bd877259a22328265a05a461460a8463a509fdbfa57baa377c12b3f2eb0f9f"
+    },
+    {
+      "path": "tests/test_assignment_rules.py",
+      "size": 2185,
+      "sha256": "c91cce96d567c4ef7bcab4986f7cc75f70e40545b61604a7e3442765b9cb4893"
+    },
+    {
+      "path": "tests/test_circulation.py",
+      "size": 2022,
+      "sha256": "643eb8140b119179550d8ae99371071f49c9107549979dc5f7867f4ba4cbac4f"
+    },
+    {
+      "path": "tests/test_exports.py",
+      "size": 579,
+      "sha256": "ab5fea7ad2d24868eb6d3118401d607dd482eb95b41da4c023cbd2e2995477aa"
+    },
+    {
+      "path": "tests/test_notifications.py",
+      "size": 1088,
+      "sha256": "88a63263fa71a7e5e708143e0cd00a2315fc52af4db0e7cc7366ffce435c34de"
+    },
+    {
+      "path": "tests/test_timezone_roundtrip.py",
+      "size": 874,
+      "sha256": "79abec622331b4609e74ea08bc9c32debf5b0d5a396206b38c58b69c727f5f64"
+    },
+    {
+      "path": "tests/test_web.py",
+      "size": 715,
+      "sha256": "6a93e9958eeea29177c2a94c5b9882da17ee58471c727c0d31780c66f152f397"
+    }
+  ]
+}

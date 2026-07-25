@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Territorio {{ territory.number }} · LMT{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><h1>Territorio {{ '%03d'|format(territory.number) }}</h1><p>{{ territory.family_count or 0 }} famiglie · {{ territory.address_count or 0 }} indirizzi · {{ territory.quality or 'qualità non indicata' }}</p></div>
+  {% if document %}<a class="button secondary" href="/territories/{{ territory.id }}/table">Scarica tabella Excel</a>{% endif %}
+</div>
+
+{% if document %}
+<section class="card map-card">
+  <h2>Mappa frontale</h2>
+  <iframe class="territory-map-frame" src="/territories/{{ territory.id }}/map" title="Mappa territorio {{ territory.number }}"></iframe>
+</section>
+{% else %}<p class="error">Nessuna versione digitale pubblicata.</p>{% endif %}
+
+<section class="card">
+  <h2>Tabella indirizzi</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Ordine</th><th>Zona</th><th>Indirizzo</th><th>Famiglie</th><th>Portiere</th><th>Geocodifica</th></tr></thead>
+    <tbody>
+      {% for address in territory.addresses %}
+      <tr><td>{{ address.sequence }}</td><td>{{ address.zone or '' }}</td><td>{{ address.full_address }}</td><td>{{ address.families }}</td><td>{{ 'Sì' if address.has_porter else 'No' }}</td><td>{{ address.geocoding or '' }}</td></tr>
+      {% else %}<tr><td colspan="6">Nessun indirizzo.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% endblock %}

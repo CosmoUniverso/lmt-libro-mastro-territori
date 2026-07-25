@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Percorrenza</h1>
+<p>Ogni assegnazione completata conta una sola volta, anche se comprende fisico e digitale.</p>
+<div class="stats">
+  <article class="card"><strong>{{ report.totals.returns_6m }}</strong><span>Rientri ultimi 6 mesi</span></article>
+  <article class="card"><strong>{{ report.totals.returns_12m }}</strong><span>Rientri ultimi 12 mesi</span></article>
+  <article class="card"><strong>{{ report.totals.territories_total }}</strong><span>Territori totali</span></article>
+</div>
+<p><a class="button" href="/circulation/export.csv">Esporta CSV</a> <a class="button" href="/circulation/export.json">Esporta JSON</a></p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Territorio</th><th>6 mesi</th><th>12 mesi</th><th>Ultimo rientro</th></tr></thead>
+  <tbody>
+  {% for row in report.territories %}
+    <tr><td>{{ row.territory_number }}</td><td>{{ row.returns_6m }}</td><td>{{ row.returns_12m }}</td><td>{{ row.last_return_at or 'Mai' }}</td></tr>
+  {% endfor %}
+  <tr class="total"><td>Totale</td><td>{{ report.totals.returns_6m }}</td><td>{{ report.totals.returns_12m }}</td><td></td></tr>
+  </tbody>
+</table>
+</div>
+{% endblock %}
