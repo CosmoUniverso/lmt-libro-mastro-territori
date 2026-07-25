@@ -1,27 +1,106 @@
 {% extends "base.html" %}
 {% block title %}Territorio {{ territory.number }} · LMT{% endblock %}
+
+{% macro history_rows(rows) %}
+  {% for assignment in rows %}
+  <tr class="{{ 'open-history-row' if assignment.status.value == 'open' else '' }}">
+    <td><strong>{{ assignment.person.display_name }}</strong></td>
+    <td>{{ assignment.checked_out_at|local_datetime }}</td>
+    <td>
+      {% if assignment.completed_at %}
+        {{ assignment.completed_at|local_datetime }}
+      {% else %}
+        <span class="badge badge-running">Ancora fuori</span>
+      {% endif %}
+    </td>
+    <td>
+      {% for link in assignment.copies %}
+        <span class="copy-chip {{ 'returned' if link.returned_at else 'open' }}">
+          {{ 'Fisico' if link.copy.kind.value == 'physical' else 'Digitale' }}
+        </span>
+      {% endfor %}
+    </td>
+    <td>
+      {% if assignment.campaign %}<strong>{{ assignment.campaign.name }}</strong>{% endif %}
+      {% if assignment.tags %}
+        <div class="history-tags">
+          {% for tag in assignment.tags %}<span class="badge badge-skipped">{{ tag.name }}</span>{% endfor %}
+        </div>
+      {% elif not assignment.campaign %}—{% endif %}
+    </td>
+    <td class="wrap-cell">{{ assignment.notes or '—' }}</td>
+  </tr>
+  {% endfor %}
+{% endmacro %}
+
 {% block content %}
 <div class="page-heading">
-  <div><h1>Territorio {{ '%03d'|format(territory.number) }}</h1><p>{{ territory.family_count or 0 }} famiglie · {{ territory.address_count or 0 }} indirizzi · {{ territory.quality or 'qualità non indicata' }}</p></div>
-  {% if document %}<a class="button secondary" href="/territories/{{ territory.id }}/table">Scarica tabella Excel</a>{% endif %}
+  <div>
+    <div class="heading-kicker"><span class="zone-badge">{{ territory.zone.name }}</span></div>
+    <h1>Territorio {{ '%03d'|format(territory.number) }}</h1>
+    <p>{{ territory.family_count or 0 }} famiglie · {{ territory.address_count or 0 }} indirizzi · {{ territory.quality or 'qualità non indicata' }}</p>
+  </div>
+  <div class="actions">
+    {% if user.has_role('admin') %}<a class="button secondary" href="/admin/territory-zones">Modifica zona</a>{% endif %}
+    {% if can_view_maps and document %}<a class="button secondary" href="/territories/{{ territory.id }}/table">Scarica tabella Excel</a>{% endif %}
+  </div>
 </div>
 
-{% if document %}
-<section class="card map-card">
-  <h2>Mappa frontale</h2>
-  <iframe class="territory-map-frame" src="/territories/{{ territory.id }}/map" title="Mappa territorio {{ territory.number }}"></iframe>
-</section>
-{% else %}<p class="error">Nessuna versione digitale pubblicata.</p>{% endif %}
+<section class="card history-card">
+  <div class="section-heading">
+    <div>
+      <h2>Storico uscite e rientri</h2>
+      <p class="muted">{{ history_count }} movimenti registrati. Di base sono visibili gli ultimi tre.</p>
+    </div>
+  </div>
 
-<section class="card">
-  <h2>Tabella indirizzi</h2>
-  <div class="table-wrap"><table>
-    <thead><tr><th>Ordine</th><th>Zona</th><th>Indirizzo</th><th>Famiglie</th><th>Portiere</th><th>Geocodifica</th></tr></thead>
-    <tbody>
-      {% for address in territory.addresses %}
-      <tr><td>{{ address.sequence }}</td><td>{{ address.zone or '' }}</td><td>{{ address.full_address }}</td><td>{{ address.families }}</td><td>{{ 'Sì' if address.has_porter else 'No' }}</td><td>{{ address.geocoding or '' }}</td></tr>
-      {% else %}<tr><td colspan="6">Nessun indirizzo.</td></tr>{% endfor %}
-    </tbody>
-  </table></div>
+  {% if history_recent %}
+  <div class="table-wrap history-table-wrap">
+    <table class="history-table">
+      <thead><tr><th>Fratello</th><th>Uscita</th><th>Rientro</th><th>Supporto</th><th>Campagna/tag</th><th>Note</th></tr></thead>
+      <tbody>{{ history_rows(history_recent) }}</tbody>
+    </table>
+  </div>
+
+  {% if history_older %}
+  <details class="history-details">
+    <summary>Mostra tutti gli altri {{ history_older|length }} movimenti</summary>
+    <div class="table-wrap history-table-wrap">
+      <table class="history-table">
+        <thead><tr><th>Fratello</th><th>Uscita</th><th>Rientro</th><th>Supporto</th><th>Campagna/tag</th><th>Note</th></tr></thead>
+        <tbody>{{ history_rows(history_older) }}</tbody>
+      </table>
+    </div>
+  </details>
+  {% endif %}
+  {% else %}
+    <p>Nessuna uscita ancora registrata per questo territorio.</p>
+  {% endif %}
 </section>
+
+{% if can_view_maps %}
+  {% if document %}
+  <section class="card map-card">
+    <h2>Mappa frontale</h2>
+    <iframe class="territory-map-frame" src="/territories/{{ territory.id }}/map" title="Mappa territorio {{ territory.number }}"></iframe>
+  </section>
+  {% else %}<p class="error">Nessuna versione digitale pubblicata.</p>{% endif %}
+
+  <section class="card">
+    <h2>Tabella indirizzi</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Ordine</th><th>Zona sorgente</th><th>Indirizzo</th><th>Famiglie</th><th>Portiere</th><th>Geocodifica</th></tr></thead>
+      <tbody>
+        {% for address in territory.addresses %}
+        <tr><td>{{ address.sequence }}</td><td>{{ address.zone or '' }}</td><td>{{ address.full_address }}</td><td>{{ address.families }}</td><td>{{ 'Sì' if address.has_porter else 'No' }}</td><td>{{ address.geocoding or '' }}</td></tr>
+        {% else %}<tr><td colspan="6">Nessun indirizzo.</td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+  </section>
+{% else %}
+<section class="card restricted-card">
+  <h2>Documenti territoriali riservati</h2>
+  <p>Mappa, coordinate e tabella degli indirizzi sono visibili soltanto agli amministratori e al Reparto Territori.</p>
+</section>
+{% endif %}
 {% endblock %}

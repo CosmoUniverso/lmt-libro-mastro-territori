@@ -1,8 +1,12 @@
 # Dizionario dati sintetico
 
+## `territory_zones`
+
+Tag zona amministrativi. `normalized_name` garantisce unicità senza dipendere da maiuscole o spazi. Una zona in uso non può essere archiviata.
+
 ## `territories`
 
-Catalogo corrente dei territori. `number` è il numero operativo; `source_generation_run_id` identifica il run che lo ha pubblicato.
+Catalogo corrente dei territori. `number` è il numero operativo; `zone_id` è obbligatorio; `source_generation_run_id` identifica il run che lo ha pubblicato.
 
 ## `territory_addresses`
 
@@ -14,7 +18,7 @@ Due righe per territorio: `physical` e `digital`.
 
 ## `assignments`
 
-Episodi di predicazione. La percorrenza conta una riga completata, non il numero di copie collegate.
+Episodi di predicazione conservati senza limite applicativo. La percorrenza conta una riga completata, non il numero di copie collegate. Ordinando per `checked_out_at` si ottiene lo storico completo del territorio.
 
 ## `assignment_copies`
 
@@ -26,7 +30,7 @@ Esecuzioni del Generatore o importazioni di output. Stati: `running`, `completed
 
 ## `territory_document_versions`
 
-Metadati delle mappe e tabelle. In v0.4.0 ogni import bootstrap produce versione 1 perché il catalogo viene ricreato; la modalità incrementale userà versioni crescenti.
+Metadati delle mappe e tabelle. Nella baseline bootstrap ogni import produce versione 1 perché il catalogo viene ricreato; la modalità incrementale userà versioni crescenti.
 
 ## `people`
 

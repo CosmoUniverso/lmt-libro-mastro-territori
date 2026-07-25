@@ -27,6 +27,7 @@ from app.models import (
     Tag,
     Territory,
     TerritoryDocumentVersion,
+    TerritoryZone,
     User,
 )
 from app.security import verify_password
@@ -42,6 +43,7 @@ from app.services.generator_integration import (
     latest_completed_run,
     run_generation,
 )
+from app.services.territory_zones import assign_territory_zone, create_zone, update_zone
 from app.services.users import create_user, set_user_active, set_user_roles
 from app.timeutils import format_local, local_input_now, parse_local_datetime
 
@@ -160,14 +162,14 @@ def dashboard(
     tags = db.scalars(select(Tag).order_by(Tag.name)).all()
     territories = db.scalars(
         select(Territory)
-        .options(selectinload(Territory.copies))
+        .options(selectinload(Territory.copies), selectinload(Territory.zone))
         .where(Territory.is_active.is_(True))
         .order_by(Territory.number)
     ).all()
     active = db.scalars(
         select(Assignment)
         .options(
-            selectinload(Assignment.territory),
+            selectinload(Assignment.territory).selectinload(Territory.zone),
             selectinload(Assignment.person),
             selectinload(Assignment.campaign),
             selectinload(Assignment.tags),
@@ -454,6 +456,111 @@ def tags_add(
     return RedirectResponse("/campaigns", status_code=303)
 
 
+@router.get("/admin/territory-zones", response_class=HTMLResponse)
+def territory_zones_page(
+    request: Request,
+    error: str | None = None,
+    message: str | None = None,
+    user: User | None = Depends(current_web_user),
+    db: Session = Depends(get_db),
+):
+    user = _require_user(user)
+    _require_admin(user)
+    zones = db.scalars(select(TerritoryZone).order_by(TerritoryZone.name)).all()
+    territories = db.scalars(
+        select(Territory)
+        .options(selectinload(Territory.zone))
+        .order_by(Territory.number)
+    ).all()
+    active_zones = [zone for zone in zones if zone.is_active]
+    return _render(
+        request,
+        "territory_zones.html",
+        {
+            "zones": zones,
+            "active_zones": active_zones,
+            "territories": territories,
+            "error": error,
+            "message": message,
+        },
+        user,
+    )
+
+
+@router.post("/admin/territory-zones")
+def territory_zones_add(
+    request: Request,
+    name: str = Form(),
+    csrf_token: str = Form(),
+    user: User | None = Depends(current_web_user),
+    db: Session = Depends(get_db),
+):
+    validate_csrf_token(request, csrf_token)
+    user = _require_user(user)
+    _require_admin(user)
+    try:
+        create_zone(db, name=name, actor_user_id=user.id)
+    except ValueError as exc:
+        return RedirectResponse(f"/admin/territory-zones?error={quote(str(exc))}", status_code=303)
+    return RedirectResponse(
+        f"/admin/territory-zones?message={quote('Zona creata')}", status_code=303
+    )
+
+
+@router.post("/admin/territory-zones/{zone_id}")
+def territory_zones_update(
+    zone_id: str,
+    request: Request,
+    name: str = Form(default=""),
+    active: bool | None = Form(default=None),
+    csrf_token: str = Form(),
+    user: User | None = Depends(current_web_user),
+    db: Session = Depends(get_db),
+):
+    validate_csrf_token(request, csrf_token)
+    user = _require_user(user)
+    _require_admin(user)
+    try:
+        update_zone(
+            db,
+            zone_id=zone_id,
+            name=name or None,
+            active=active,
+            actor_user_id=user.id,
+        )
+    except ValueError as exc:
+        return RedirectResponse(f"/admin/territory-zones?error={quote(str(exc))}", status_code=303)
+    return RedirectResponse(
+        f"/admin/territory-zones?message={quote('Zona aggiornata')}", status_code=303
+    )
+
+
+@router.post("/admin/territories/{territory_id}/zone")
+def territory_zone_assign_form(
+    territory_id: str,
+    request: Request,
+    zone_id: str = Form(),
+    csrf_token: str = Form(),
+    user: User | None = Depends(current_web_user),
+    db: Session = Depends(get_db),
+):
+    validate_csrf_token(request, csrf_token)
+    user = _require_user(user)
+    _require_admin(user)
+    try:
+        assign_territory_zone(
+            db,
+            territory_id=territory_id,
+            zone_id=zone_id,
+            actor_user_id=user.id,
+        )
+    except ValueError as exc:
+        return RedirectResponse(f"/admin/territory-zones?error={quote(str(exc))}", status_code=303)
+    return RedirectResponse(
+        f"/admin/territory-zones?message={quote('Territorio aggiornato')}", status_code=303
+    )
+
+
 @router.get("/notifications", response_class=HTMLResponse)
 def notifications_page(
     request: Request,
@@ -645,10 +752,17 @@ def territory_detail_page(
     db: Session = Depends(get_db),
 ):
     user = _require_user(user)
-    _require_map_role(user)
     territory = db.scalar(
         select(Territory)
-        .options(selectinload(Territory.addresses), selectinload(Territory.documents))
+        .options(
+            selectinload(Territory.zone),
+            selectinload(Territory.addresses),
+            selectinload(Territory.documents),
+            selectinload(Territory.assignments).selectinload(Assignment.person),
+            selectinload(Territory.assignments).selectinload(Assignment.campaign),
+            selectinload(Territory.assignments).selectinload(Assignment.tags),
+            selectinload(Territory.assignments).selectinload(Assignment.copies).selectinload(AssignmentCopy.copy),
+        )
         .where(Territory.id == territory_id)
     )
     if not territory:
@@ -661,10 +775,18 @@ def territory_detail_page(
         ),
         None,
     )
+    history = sorted(territory.assignments, key=lambda row: row.checked_out_at, reverse=True)
     return _render(
         request,
         "territory_detail.html",
-        {"territory": territory, "document": document},
+        {
+            "territory": territory,
+            "document": document,
+            "history_recent": history[:3],
+            "history_older": history[3:],
+            "history_count": len(history),
+            "can_view_maps": user.has_role("admin", "territory_department"),
+        },
         user,
     )
 

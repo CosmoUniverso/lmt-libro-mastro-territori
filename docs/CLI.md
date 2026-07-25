@@ -36,6 +36,17 @@ python -m app.cli person add --name "Mario Rossi"
 python -m app.cli person list
 ```
 
+## Tag zona dei territori
+
+```bash
+python -m app.cli zone list
+python -m app.cli zone list --all
+python -m app.cli zone add "Zona Barona"
+python -m app.cli zone rename UUID "Zona Barona Sud"
+python -m app.cli zone set-active UUID --inactive
+python -m app.cli zone assign 57 UUID
+```
+
 ## Uscite e rientri
 
 ```bash

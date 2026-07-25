@@ -2,7 +2,11 @@
 
 ## Territorio
 
-Identità stabile numerata usata dal libro mastro.
+Identità stabile numerata usata dal libro mastro. Ogni territorio possiede un tag zona obbligatorio e uno storico illimitato di assegnazioni.
+
+## Tag zona del territorio
+
+Classificazione amministrativa corrente, per esempio `Zona Centro`, `Zona Barona` o `Zona Gratosoglio`. È distinta dai tag applicati alle singole assegnazioni. Solo gli amministratori possono crearla, rinominarla, archiviarla e assegnarla.
 
 ## Copia
 
@@ -62,6 +66,8 @@ Associa a un territorio la mappa HTML e la tabella XLSX prodotte da uno specific
 - entrambe le copie vengono prenotate atomicamente;
 - rientro >= uscita;
 - fisico+digitale nella stessa assegnazione conta 1;
+- ogni territorio possiede sempre un tag zona;
+- tutte le assegnazioni restano nello storico senza limite applicativo;
 - mappe e coordinate sono private;
 - il reset del catalogo è vietato dopo la prima assegnazione;
 - correzioni auditate;

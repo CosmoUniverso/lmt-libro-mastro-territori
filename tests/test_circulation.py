@@ -33,6 +33,7 @@ def test_both_copies_are_one_return_in_circulation(db, admin):
     row = report["territories"][0]
     assert row["returns_6m"] == 1
     assert row["returns_12m"] == 1
+    assert row["zone_name"] == "Zona da definire"
     assert report["totals"]["returns_6m"] == 1
 
 

@@ -9,12 +9,12 @@
   <article class="card"><strong>{{ report.totals.never_returned }}</strong><span>Mai rientrati</span></article>
 </section>
 <div class="table-wrap"><table>
-<thead><tr><th>Territorio</th><th>Ultimo rientro</th><th>Tempo trascorso</th><th>Fisico</th><th>Digitale</th></tr></thead>
+<thead><tr><th>Territorio</th><th>Zona</th><th>Ultimo rientro</th><th>Tempo trascorso</th><th>Fisico</th><th>Digitale</th></tr></thead>
 <tbody>{% for row in report.returned_oldest_first %}<tr>
-<td>{{ row.territory_number }}</td><td>{{ row.last_return_at|local_datetime }}</td><td>{{ row.days_since_return }} giorni</td>
+<td><a class="territory-link" href="/territories/{{ row.territory_id }}">{{ row.territory_number }}</a></td><td><span class="zone-badge">{{ row.zone_name }}</span></td><td>{{ row.last_return_at|local_datetime }}</td><td>{{ row.days_since_return }} giorni</td>
 <td><span class="status {{ 'ok' if row.physical_available else 'busy' }}">{{ 'Disponibile' if row.physical_available else 'Fuori' }}</span></td>
 <td><span class="status {{ 'ok' if row.digital_available else 'busy' }}">{{ 'Disponibile' if row.digital_available else 'Fuori' }}</span></td>
-</tr>{% else %}<tr><td colspan="5">Nessun territorio è ancora rientrato.</td></tr>{% endfor %}</tbody>
+</tr>{% else %}<tr><td colspan="6">Nessun territorio è ancora rientrato.</td></tr>{% endfor %}</tbody>
 </table></div>
-{% if report.never_returned %}<h2>Mai rientrati</h2><div class="territory-grid">{% for row in report.never_returned %}<article class="territory-card"><strong class="territory-number">{{ row.territory_number }}</strong><span class="status {{ 'ok' if row.physical_available else 'busy' }}">Fisico</span><span class="status {{ 'ok' if row.digital_available else 'busy' }}">Digitale</span></article>{% endfor %}</div>{% endif %}
+{% if report.never_returned %}<h2>Mai rientrati</h2><div class="territory-grid">{% for row in report.never_returned %}<article class="territory-card"><a class="territory-number territory-link" href="/territories/{{ row.territory_id }}">{{ row.territory_number }}</a><span class="territory-zone-label">{{ row.zone_name }}</span><span class="status {{ 'ok' if row.physical_available else 'busy' }}">Fisico</span><span class="status {{ 'ok' if row.digital_available else 'busy' }}">Digitale</span></article>{% endfor %}</div>{% endif %}
 {% endblock %}

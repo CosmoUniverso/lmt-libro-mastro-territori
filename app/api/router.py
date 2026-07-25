@@ -11,6 +11,8 @@ from app.auth import require_api_user, require_roles
 from app.config import get_settings
 from app.db import get_db
 from app.models import (
+    Assignment,
+    AssignmentCopy,
     Campaign,
     GenerationMode,
     GenerationRun,
@@ -20,6 +22,7 @@ from app.models import (
     Tag,
     Territory,
     TerritoryDocumentVersion,
+    TerritoryZone,
     User,
 )
 from app.schemas import (
@@ -32,6 +35,9 @@ from app.schemas import (
     ReturnRequest,
     TagCreate,
     TerritoryCreate,
+    TerritoryZoneAssignment,
+    TerritoryZoneCreate,
+    TerritoryZoneUpdate,
     UserCreate,
     UserRolesUpdate,
     UserStatusUpdate,
@@ -48,6 +54,7 @@ from app.services.generator_integration import (
     latest_completed_run,
     run_generation,
 )
+from app.services.territory_zones import assign_territory_zone, create_zone, update_zone
 from app.services.users import create_user, set_user_active, set_user_roles
 
 router = APIRouter(prefix="/api/v1", tags=["api"])
@@ -87,6 +94,29 @@ def _safe_data_file(value: str | None) -> Path:
     return path
 
 
+def _assignment_history_payload(row: Assignment) -> dict:
+    return {
+        "id": row.id,
+        "person": {"id": row.person.id, "display_name": row.person.display_name},
+        "checked_out_at": row.checked_out_at,
+        "completed_at": row.completed_at,
+        "status": row.status.value,
+        "copies": [
+            {
+                "kind": link.copy.kind.value,
+                "checked_out_at": link.checked_out_at,
+                "returned_at": link.returned_at,
+            }
+            for link in sorted(row.copies, key=lambda item: item.copy.kind.value)
+        ],
+        "campaign": (
+            {"id": row.campaign.id, "name": row.campaign.name} if row.campaign else None
+        ),
+        "tags": [{"id": tag.id, "name": tag.name} for tag in row.tags],
+        "notes": row.notes,
+    }
+
+
 @router.get("/health")
 def health(db: Session = Depends(get_db)) -> dict:
     db.execute(text("SELECT 1"))
@@ -103,12 +133,13 @@ def territories(
     db: Session = Depends(get_db),
     user: User = Depends(require_api_user),
 ) -> list[dict]:
-    rows = db.scalars(select(Territory).order_by(Territory.number)).all()
+    rows = db.scalars(select(Territory).options(selectinload(Territory.zone)).order_by(Territory.number)).all()
     return [
         {
             "id": row.id,
             "number": row.number,
             "title": row.title,
+            "zone": {"id": row.zone.id, "name": row.zone.name},
             "active": row.is_active,
             "families": row.family_count,
             "addresses": row.address_count,
@@ -131,7 +162,15 @@ def territory_detail(
     require_roles(user, "territory_department")
     row = db.scalar(
         select(Territory)
-        .options(selectinload(Territory.addresses), selectinload(Territory.documents))
+        .options(
+            selectinload(Territory.zone),
+            selectinload(Territory.addresses),
+            selectinload(Territory.documents),
+            selectinload(Territory.assignments).selectinload(Assignment.person),
+            selectinload(Territory.assignments).selectinload(Assignment.campaign),
+            selectinload(Territory.assignments).selectinload(Assignment.tags),
+            selectinload(Territory.assignments).selectinload(Assignment.copies).selectinload(AssignmentCopy.copy),
+        )
         .where(Territory.id == territory_id)
     )
     if not row:
@@ -140,12 +179,17 @@ def territory_detail(
         "id": row.id,
         "number": row.number,
         "title": row.title,
+        "zone": {"id": row.zone.id, "name": row.zone.name},
         "families": row.family_count,
         "address_count": row.address_count,
         "quality": row.quality,
         "source_status": row.source_status,
         "route_km": row.route_km,
         "walking_diameter_km": row.walking_diameter_km,
+        "history": [
+            _assignment_history_payload(item)
+            for item in sorted(row.assignments, key=lambda item: item.checked_out_at, reverse=True)
+        ],
         "addresses": [
             {
                 "sequence": item.sequence,
@@ -161,6 +205,107 @@ def territory_detail(
             }
             for item in row.addresses
         ],
+    }
+
+
+@router.get("/territories/{territory_id}/history")
+def territory_history(
+    territory_id: str,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_api_user),
+) -> dict:
+    row = db.scalar(
+        select(Territory)
+        .options(
+            selectinload(Territory.zone),
+            selectinload(Territory.assignments).selectinload(Assignment.person),
+            selectinload(Territory.assignments).selectinload(Assignment.campaign),
+            selectinload(Territory.assignments).selectinload(Assignment.tags),
+            selectinload(Territory.assignments).selectinload(Assignment.copies).selectinload(AssignmentCopy.copy),
+        )
+        .where(Territory.id == territory_id)
+    )
+    if not row:
+        raise HTTPException(status_code=404, detail="Territorio non trovato")
+    history = sorted(row.assignments, key=lambda item: item.checked_out_at, reverse=True)
+    return {
+        "territory_id": row.id,
+        "territory_number": row.number,
+        "zone": {"id": row.zone.id, "name": row.zone.name},
+        "count": len(history),
+        "history": [_assignment_history_payload(item) for item in history],
+    }
+
+
+@router.get("/territory-zones")
+def territory_zones(
+    include_archived: bool = Query(default=False),
+    db: Session = Depends(get_db),
+    user: User = Depends(require_api_user),
+) -> list[dict]:
+    statement = select(TerritoryZone).order_by(TerritoryZone.name)
+    if not include_archived:
+        statement = statement.where(TerritoryZone.is_active.is_(True))
+    rows = db.scalars(statement).all()
+    return [{"id": row.id, "name": row.name, "active": row.is_active} for row in rows]
+
+
+@router.post("/territory-zones", status_code=201)
+def territory_zone_create(
+    payload: TerritoryZoneCreate,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_api_user),
+) -> dict:
+    require_roles(user, "admin")
+    try:
+        row = create_zone(db, name=payload.name, actor_user_id=user.id)
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    return {"id": row.id, "name": row.name, "active": row.is_active}
+
+
+@router.patch("/territory-zones/{zone_id}")
+def territory_zone_update(
+    zone_id: str,
+    payload: TerritoryZoneUpdate,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_api_user),
+) -> dict:
+    require_roles(user, "admin")
+    try:
+        row = update_zone(
+            db,
+            zone_id=zone_id,
+            name=payload.name,
+            active=payload.active,
+            actor_user_id=user.id,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    return {"id": row.id, "name": row.name, "active": row.is_active}
+
+
+@router.patch("/territories/{territory_id}/zone")
+def territory_zone_assign(
+    territory_id: str,
+    payload: TerritoryZoneAssignment,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_api_user),
+) -> dict:
+    require_roles(user, "admin")
+    try:
+        row = assign_territory_zone(
+            db,
+            territory_id=territory_id,
+            zone_id=payload.zone_id,
+            actor_user_id=user.id,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    return {
+        "id": row.id,
+        "number": row.number,
+        "zone": {"id": row.zone.id, "name": row.zone.name},
     }
 
 

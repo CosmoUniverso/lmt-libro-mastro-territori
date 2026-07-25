@@ -28,6 +28,19 @@ class TerritoryCreate(BaseModel):
     title: str | None = None
 
 
+class TerritoryZoneCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+
+
+class TerritoryZoneUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=120)
+    active: bool | None = None
+
+
+class TerritoryZoneAssignment(BaseModel):
+    zone_id: str
+
+
 class PersonCreate(BaseModel):
     display_name: str = Field(min_length=1, max_length=200)
     notes: str | None = None

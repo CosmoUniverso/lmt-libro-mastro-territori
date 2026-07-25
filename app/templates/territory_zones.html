@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Zone territori · LMT{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <h1>Tag zona dei territori</h1>
+    <p>Ogni territorio appartiene a una zona amministrativa modificabile. Le modifiche sono registrate nell'audit.</p>
+  </div>
+</div>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+{% if message %}<p class="success">{{ message }}</p>{% endif %}
+
+<section class="card">
+  <h2>Nuova zona</h2>
+  <form method="post" action="/admin/territory-zones" class="inline-form compact">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input name="name" required maxlength="120" placeholder="Es. Zona Barona">
+    <button>Crea zona</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Zone disponibili</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Nome</th><th>Stato</th><th>Rinomina</th><th>Azione</th></tr></thead>
+      <tbody>
+      {% for zone in zones %}
+        <tr>
+          <td><span class="zone-badge">{{ zone.name }}</span></td>
+          <td>{{ 'Attiva' if zone.is_active else 'Archiviata' }}</td>
+          <td>
+            <form method="post" action="/admin/territory-zones/{{ zone.id }}" class="inline-form compact">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <input name="name" value="{{ zone.name }}" required maxlength="120" aria-label="Nuovo nome per {{ zone.name }}">
+              <button class="secondary">Salva nome</button>
+            </form>
+          </td>
+          <td>
+            <form method="post" action="/admin/territory-zones/{{ zone.id }}" class="inline-form compact">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <input type="hidden" name="active" value="{{ 'false' if zone.is_active else 'true' }}">
+              <button class="{{ 'danger' if zone.is_active else 'secondary' }}">{{ 'Archivia' if zone.is_active else 'Riattiva' }}</button>
+            </form>
+          </td>
+        </tr>
+      {% else %}<tr><td colspan="4">Nessuna zona configurata.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <div class="section-heading">
+    <div><h2>Assegna zone ai territori</h2><p class="muted">Il cambio non cancella né modifica lo storico delle uscite e dei rientri.</p></div>
+    <label class="filter-label">Filtra territori<input id="territory-zone-filter" type="search" placeholder="Numero o zona"></label>
+  </div>
+  <div class="table-wrap">
+    <table id="territory-zone-table">
+      <thead><tr><th>Territorio</th><th>Zona attuale</th><th>Nuova zona</th><th>Azione</th></tr></thead>
+      <tbody>
+      {% for territory in territories %}
+        <tr data-zone-row data-search="{{ territory.number }} {{ territory.zone.name|lower }}">
+          <td><a class="territory-link" href="/territories/{{ territory.id }}">{{ '%03d'|format(territory.number) }}</a></td>
+          <td><span class="zone-badge">{{ territory.zone.name }}</span></td>
+          <td colspan="2">
+            <form method="post" action="/admin/territories/{{ territory.id }}/zone" class="inline-form compact">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <select name="zone_id" required aria-label="Zona per territorio {{ territory.number }}">
+                {% for zone in active_zones %}<option value="{{ zone.id }}" {{ 'selected' if zone.id == territory.zone_id else '' }}>{{ zone.name }}</option>{% endfor %}
+              </select>
+              <button>Assegna</button>
+            </form>
+          </td>
+        </tr>
+      {% else %}<tr><td colspan="4">Nessun territorio.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

@@ -17,4 +17,4 @@ LMT funziona localmente su LAN/VPN. Il repository ospita codice e documentazione
 
 ## Stato
 
-La v0.5.0 include controlli web e deployment pilot, ma non è ancora production-ready. Consultare `VERIFICATION_REPORT.md` e `docs/SECURITY.md` per verifiche residue e limiti noti.
+La v0.6.0 include controlli web e deployment pilot, ma non è ancora production-ready. Consultare `VERIFICATION_REPORT.md` e `docs/SECURITY.md` per verifiche residue e limiti noti.

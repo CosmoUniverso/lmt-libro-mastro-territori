@@ -21,7 +21,7 @@
     <a href="/people">Fratelli</a>
     <a href="/notifications">Notifiche</a>
     {% if user.has_role('admin', 'territory_department') %}<a href="/generator">Territori e mappa</a>{% endif %}
-    {% if user.has_role('admin') %}<a href="/admin/users">Utenti</a>{% endif %}
+    {% if user.has_role('admin') %}<a href="/admin/territory-zones">Zone</a><a href="/admin/users">Utenti</a>{% endif %}
     <a href="/api/docs">API</a>
     <form action="/logout" method="post">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">

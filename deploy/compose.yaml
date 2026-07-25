@@ -2,7 +2,7 @@ name: lmt
 
 x-app-environment: &app-environment
   APP_NAME: LMT - Libro Mastro Territori
-  APP_VERSION: 0.5.0
+  APP_VERSION: 0.6.0
   ENVIRONMENT: ${ENVIRONMENT:-pilot}
   DATABASE_URL: postgresql+psycopg://mastro:${POSTGRES_PASSWORD}@db:5432/mastro
   SECRET_KEY: ${SECRET_KEY}

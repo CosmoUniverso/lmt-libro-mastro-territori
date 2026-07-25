@@ -10,12 +10,12 @@
 <p><a class="button" href="/circulation/export.csv">Esporta CSV</a> <a class="button" href="/circulation/export.json">Esporta JSON</a></p>
 <div class="table-wrap">
 <table>
-  <thead><tr><th>Territorio</th><th>6 mesi</th><th>12 mesi</th><th>Ultimo rientro</th></tr></thead>
+  <thead><tr><th>Territorio</th><th>Zona</th><th>6 mesi</th><th>12 mesi</th><th>Ultimo rientro</th></tr></thead>
   <tbody>
   {% for row in report.territories %}
-    <tr><td>{{ row.territory_number }}</td><td>{{ row.returns_6m }}</td><td>{{ row.returns_12m }}</td><td>{{ row.last_return_at or 'Mai' }}</td></tr>
+    <tr><td><a class="territory-link" href="/territories/{{ row.territory_id }}">{{ row.territory_number }}</a></td><td><span class="zone-badge">{{ row.zone_name }}</span></td><td>{{ row.returns_6m }}</td><td>{{ row.returns_12m }}</td><td>{{ row.last_return_at|local_datetime if row.last_return_at else 'Mai' }}</td></tr>
   {% endfor %}
-  <tr class="total"><td>Totale</td><td>{{ report.totals.returns_6m }}</td><td>{{ report.totals.returns_12m }}</td><td></td></tr>
+  <tr class="total"><td>Totale</td><td></td><td>{{ report.totals.returns_6m }}</td><td>{{ report.totals.returns_12m }}</td><td></td></tr>
   </tbody>
 </table>
 </div>

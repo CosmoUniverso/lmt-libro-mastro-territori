@@ -20,3 +20,4 @@ def test_availability_orders_oldest_return_first(db, admin):
     report = availability_report(db, as_of=base + timedelta(days=30))
     assert [row["territory_number"] for row in report["returned_oldest_first"]] == [10, 11]
     assert [row["territory_number"] for row in report["never_returned"]] == [12]
+    assert all(row["zone_name"] == "Zona da definire" for row in report["returned_oldest_first"] + report["never_returned"])

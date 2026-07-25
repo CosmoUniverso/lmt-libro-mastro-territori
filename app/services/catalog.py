@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 
 from app.models import Assignment, AssignmentStatus, CopyKind, Person, Territory, TerritoryCopy
 from app.services.audit import record_audit
+from app.services.territory_zones import default_zone
 
 
 def normalize_name(value: str) -> str:
@@ -35,7 +36,8 @@ def create_person(db: Session, display_name: str, notes: str | None, actor_user_
 def create_territory(db: Session, number: int, title: str | None, actor_user_id: str | None) -> Territory:
     if db.scalar(select(Territory).where(Territory.number == number)):
         raise ValueError("Numero territorio già presente")
-    territory = Territory(number=number, title=title)
+    zone = default_zone(db)
+    territory = Territory(number=number, title=title, zone_id=zone.id)
     territory.copies = [
         TerritoryCopy(kind=CopyKind.physical),
         TerritoryCopy(kind=CopyKind.digital),

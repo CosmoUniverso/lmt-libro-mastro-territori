@@ -70,7 +70,7 @@ def main() -> None:
         "verification": {
             "automated_tests_passed": args.tests_passed,
             "automated_tests_failed": args.tests_failed,
-            "alembic_head": "84d2986f6f51",
+            "alembic_head": "c3f5b1a7d942",
             "alembic_check": "clean",
             "python_compile": "passed",
             "editable_packaging": "passed",
@@ -80,7 +80,7 @@ def main() -> None:
                 "territories_importable": 191,
                 "addresses": 1297,
                 "families": 28705,
-                "rerun_for_0_5_0": False,
+                "rerun_for_0_6_0": False,
             },
         },
         "sensitive_data_included": False,

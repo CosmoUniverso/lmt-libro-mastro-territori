@@ -125,11 +125,24 @@ class Person(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
 
 
+class TerritoryZone(Base):
+    __tablename__ = "territory_zones"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uuid_str)
+    name: Mapped[str] = mapped_column(String(120), unique=True, nullable=False)
+    normalized_name: Mapped[str] = mapped_column(String(120), unique=True, nullable=False, index=True)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+    territories: Mapped[list[Territory]] = relationship(back_populates="zone")
+
+
 class Territory(Base):
     __tablename__ = "territories"
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uuid_str)
     number: Mapped[int] = mapped_column(Integer, unique=True, nullable=False, index=True)
+    zone_id: Mapped[str] = mapped_column(ForeignKey("territory_zones.id", ondelete="RESTRICT"), nullable=False, index=True)
     title: Mapped[str | None] = mapped_column(String(200))
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     notes: Mapped[str | None] = mapped_column(Text)
@@ -145,6 +158,7 @@ class Territory(Base):
     walking_diameter_km: Mapped[float | None] = mapped_column(Float)
 
     source_generation_run: Mapped[GenerationRun | None] = relationship(back_populates="territories")
+    zone: Mapped[TerritoryZone] = relationship(back_populates="territories")
     copies: Mapped[list[TerritoryCopy]] = relationship(back_populates="territory", cascade="all, delete-orphan")
     assignments: Mapped[list[Assignment]] = relationship(back_populates="territory")
     documents: Mapped[list[TerritoryDocumentVersion]] = relationship(

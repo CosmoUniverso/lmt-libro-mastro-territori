@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.6.0 — Zone territoriali e storico completo
+
+- aggiunto un tag zona obbligatorio per ogni territorio;
+- aggiunte zone iniziali `Zona Centro`, `Zona Barona`, `Zona Gratosoglio` e `Zona da definire`;
+- aggiunta gestione amministrativa completa di creazione, rinomina, archiviazione e assegnazione delle zone;
+- aggiunte API e CLI per i tag zona;
+- il bootstrap del Generatore assegna automaticamente la zona dominante degli indirizzi importati;
+- aggiunto storico completo e non limitato di tutte le assegnazioni del territorio;
+- la pagina territorio mostra gli ultimi tre movimenti e consente di espandere tutti i precedenti;
+- lo storico è consultabile da tutti gli utenti autenticati, mentre mappe, coordinate e tabelle restano private;
+- aggiunto endpoint API dedicato allo storico completo;
+- aggiunta migrazione Alembic `c3f5b1a7d942`;
+- aggiunti test per zone, import automatico della zona, storico collassabile e autorizzazioni;
+- portata la suite automatica a 39 test.
+
 ## 0.5.0 — Pilot hardening e dominio amministrativo
 
 - aggiunte gestione utenti, ruoli, stato e reset password da UI/API/CLI;

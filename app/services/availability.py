@@ -18,7 +18,7 @@ def availability_report(db: Session, as_of: datetime | None = None) -> dict:
     now = _aware(as_of) or datetime.now(timezone.utc)
     territories = db.scalars(
         select(Territory)
-        .options(selectinload(Territory.copies))
+        .options(selectinload(Territory.copies), selectinload(Territory.zone))
         .where(Territory.is_active.is_(True))
         .order_by(Territory.number)
     ).all()
@@ -45,6 +45,7 @@ def availability_report(db: Session, as_of: datetime | None = None) -> dict:
         row = {
             "territory_id": territory.id,
             "territory_number": territory.number,
+            "zone_name": territory.zone.name,
             "physical_available": states.get("physical", False),
             "digital_available": states.get("digital", False),
             "fully_available": all(states.get(kind, False) for kind in ("physical", "digital")),

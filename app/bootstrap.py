@@ -2,6 +2,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import Role
+from app.services.territory_zones import seed_territory_zones
 
 
 DEFAULT_ROLES = {
@@ -17,3 +18,8 @@ def seed_roles(db: Session) -> None:
         if not db.scalar(select(Role).where(Role.name == name)):
             db.add(Role(name=name, description=description))
     db.commit()
+
+
+def seed_defaults(db: Session) -> None:
+    seed_roles(db)
+    seed_territory_zones(db)

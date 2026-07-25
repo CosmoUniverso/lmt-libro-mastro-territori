@@ -4,7 +4,7 @@ Web app locale per amministrare uscite, rientri, documenti, campagne e percorren
 
 ## Stato
 
-Versione: **0.5.0 pilot candidate**.
+Versione: **0.6.0 pilot candidate**.
 
 Il codice applicativo, i test SQLite e le migrazioni sono verificati. Prima di considerarlo production-ready devono ancora essere verificati sul server reale: Docker Compose, PostgreSQL, HTTPS sui dispositivi, concorrenza multiutente, backup/ripristino e comportamento del Generatore con i file privati definitivi.
 
@@ -15,6 +15,8 @@ Il codice applicativo, i test SQLite e le migrazioni sono verificati. Prima di c
 - utenti, ruoli e permessi gestibili da UI, API e CLI;
 - anagrafica fratelli con attivazione/disattivazione;
 - territori con copia fisica e digitale;
+- tag zona obbligatorio per ogni territorio, gestibile dagli amministratori;
+- storico completo e illimitato delle uscite/rientri, con ultimi 3 movimenti in vista compatta;
 - uscite e rientri atomici con blocco dei doppioni;
 - disponibilità ordinata dal rientro più vecchio al più recente;
 - territori fuori ordinati dall'uscita più vecchia;
@@ -26,6 +28,7 @@ Il codice applicativo, i test SQLite e le migrazioni sono verificati. Prima di c
 - esportazioni CSV/JSON;
 - audit delle operazioni principali;
 - integrazione locale del Generatore di Territori V13;
+- assegnazione iniziale automatica del tag zona dalla zona dominante degli indirizzi importati;
 - fingerprint degli input e rigenerazione solo quando cambiano;
 - import del workbook generato;
 - mappa HTML autonoma con pallini, colori e mesh;
@@ -109,7 +112,7 @@ docker compose --env-file .env -f deploy/compose.yaml exec app python -m app.cli
 ## Test verificati
 
 ```text
-32 test automatici superati
+39 test automatici superati
 Alembic upgrade: superato
 Alembic check: nessuna differenza non migrata
 Packaging editable: superato
@@ -136,6 +139,7 @@ Iniziare da [`docs/00_START_HERE.md`](docs/00_START_HERE.md).
 - avvio rapido server: [`docs/SERVER_QUICKSTART.md`](docs/SERVER_QUICKSTART.md)
 - HTTPS locale: [`docs/HTTPS_LOCAL.md`](docs/HTTPS_LOCAL.md)
 - utenti e permessi: [`docs/USER_MANAGEMENT.md`](docs/USER_MANAGEMENT.md)
+- zone e storico: [`docs/TERRITORY_ZONES_AND_HISTORY.md`](docs/TERRITORY_ZONES_AND_HISTORY.md)
 - backup/ripristino: [`docs/BACKUP_RESTORE.md`](docs/BACKUP_RESTORE.md)
 - integrazione Generatore: [`docs/generator/INTEGRATION.md`](docs/generator/INTEGRATION.md)
 - riconciliazione futura: [`docs/generator/INCREMENTAL_RECONCILIATION.md`](docs/generator/INCREMENTAL_RECONCILIATION.md)

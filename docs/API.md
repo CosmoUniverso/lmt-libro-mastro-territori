@@ -34,10 +34,18 @@ Il token viene mostrato una sola volta e nel database resta soltanto l'hash.
 ### Territori
 
 - `GET /territories`
-- `GET /territories/{id}` — admin/Reparto Territori
+- `GET /territories/{id}` — dettaglio completo con indirizzi, admin/Reparto Territori
+- `GET /territories/{id}/history` — storico completo, ogni utente autenticato
 - `POST /territories`
+- `PATCH /territories/{id}/zone` — admin
 - `GET /territories/{id}/map` — admin/Reparto Territori
 - `GET /availability`
+
+### Tag zona
+
+- `GET /territory-zones`
+- `POST /territory-zones` — admin
+- `PATCH /territory-zones/{id}` — admin
 
 ### Persone
 

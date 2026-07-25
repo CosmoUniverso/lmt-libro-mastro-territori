@@ -6,7 +6,7 @@ from starlette.middleware.sessions import SessionMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from app.api.router import router as api_router
-from app.bootstrap import seed_roles
+from app.bootstrap import seed_defaults
 from app.config import get_settings, validate_runtime_settings
 from app.db import SessionLocal, create_schema
 from app.middleware import add_security_headers
@@ -21,7 +21,7 @@ async def lifespan(_: FastAPI):
     if settings.auto_create_schema:
         create_schema()
     with SessionLocal() as db:
-        seed_roles(db)
+        seed_defaults(db)
     yield
 
 

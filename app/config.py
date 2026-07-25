@@ -9,7 +9,7 @@ _DEFAULT_SECRET = "development-only-change-me"
 
 class Settings(BaseSettings):
     app_name: str = "LMT - Libro Mastro Territori"
-    app_version: str = "0.5.0"
+    app_version: str = "0.6.0"
     environment: str = "development"
     secret_key: str = _DEFAULT_SECRET
     database_url: str = "sqlite:///./data/mastro.db"

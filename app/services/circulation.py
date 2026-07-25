@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 
 from dateutil.relativedelta import relativedelta
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.models import Assignment, Territory
 
@@ -24,7 +24,12 @@ def circulation_report(db: Session, as_of: datetime | None = None) -> dict:
     start_6m = end - relativedelta(months=6)
     start_12m = end - relativedelta(months=12)
 
-    territories = db.scalars(select(Territory).where(Territory.is_active.is_(True)).order_by(Territory.number)).all()
+    territories = db.scalars(
+        select(Territory)
+        .options(selectinload(Territory.zone))
+        .where(Territory.is_active.is_(True))
+        .order_by(Territory.number)
+    ).all()
 
     counts_6 = dict(
         db.execute(
@@ -54,6 +59,7 @@ def circulation_report(db: Session, as_of: datetime | None = None) -> dict:
             {
                 "territory_id": territory.id,
                 "territory_number": territory.number,
+                "zone_name": territory.zone.name,
                 "returns_6m": int(counts_6.get(territory.id, 0)),
                 "returns_12m": int(counts_12.get(territory.id, 0)),
                 "last_return_at": last_returns.get(territory.id),

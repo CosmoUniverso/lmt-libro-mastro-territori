@@ -8,10 +8,10 @@ from sqlalchemy import select, text
 from sqlalchemy.orm import selectinload
 
 from app import __version__
-from app.bootstrap import seed_roles
+from app.bootstrap import seed_defaults
 from app.config import get_settings, validate_runtime_settings
 from app.db import SessionLocal, create_schema
-from app.models import Campaign, GenerationMode, GenerationRun, Notification, Person, Role, Tag, Territory, User
+from app.models import Campaign, GenerationMode, GenerationRun, Notification, Person, Role, Tag, Territory, TerritoryZone, User
 from app.security import generate_api_token
 from app.services.assignments import checkout, return_assignment
 from app.services.availability import availability_report
@@ -28,6 +28,7 @@ from app.services.generator_integration import (
     source_fingerprint,
 )
 from app.services.notifications import check_overdue
+from app.services.territory_zones import assign_territory_zone, create_zone, update_zone
 from app.services.users import create_user, reset_user_password, set_user_active, set_user_roles
 
 app = typer.Typer(help="CLI locale di LMT - Libro Mastro Territori", no_args_is_help=True)
@@ -39,7 +40,8 @@ notification_app = typer.Typer(help="Notifiche")
 generator_app = typer.Typer(help="Integrazione con Generatore di Territori")
 user_app = typer.Typer(help="Utenti e permessi")
 campaign_app = typer.Typer(help="Campagne speciali")
-tag_app = typer.Typer(help="Tag")
+tag_app = typer.Typer(help="Tag delle assegnazioni")
+zone_app = typer.Typer(help="Tag zona dei territori")
 app.add_typer(territory_app, name="territory")
 app.add_typer(person_app, name="person")
 app.add_typer(assignment_app, name="assignment")
@@ -49,6 +51,7 @@ app.add_typer(generator_app, name="generator")
 app.add_typer(user_app, name="user")
 app.add_typer(campaign_app, name="campaign")
 app.add_typer(tag_app, name="tag")
+app.add_typer(zone_app, name="zone")
 
 
 def _password_twice() -> str:
@@ -63,7 +66,7 @@ def _password_twice() -> str:
 def init_db() -> None:
     create_schema()
     with SessionLocal() as db:
-        seed_roles(db)
+        seed_defaults(db)
     typer.echo("Schema inizializzato")
 
 
@@ -72,7 +75,7 @@ def create_admin(username: str = typer.Option(...), password: str | None = typer
     create_schema()
     password = password or _password_twice()
     with SessionLocal() as db:
-        seed_roles(db)
+        seed_defaults(db)
         try:
             user = create_user(
                 db,
@@ -112,10 +115,12 @@ def territory_add(number: int, title: str | None = None) -> None:
 @territory_app.command("list")
 def territory_list() -> None:
     with SessionLocal() as db:
-        rows = db.scalars(select(Territory).order_by(Territory.number)).all()
+        rows = db.scalars(
+            select(Territory).options(selectinload(Territory.zone)).order_by(Territory.number)
+        ).all()
         for row in rows:
             typer.echo(
-                f"{row.number}\t{row.id}\t{row.title or ''}\t"
+                f"{row.number}\t{row.id}\t{row.title or ''}\t{row.zone.name}\t"
                 f"famiglie={row.family_count or ''}\tindirizzi={row.address_count or ''}"
             )
 
@@ -272,7 +277,7 @@ def user_add(
 ) -> None:
     password = password or _password_twice()
     with SessionLocal() as db:
-        seed_roles(db)
+        seed_defaults(db)
         try:
             row = create_user(
                 db,
@@ -368,6 +373,71 @@ def tag_add(name: str) -> None:
     with SessionLocal() as db:
         row = create_tag(db, name=name, actor_user_id=None)
     typer.echo(f"Tag creato: {row.name} ({row.id})")
+
+
+@zone_app.command("list")
+def zone_list(include_archived: bool = typer.Option(False, "--all")) -> None:
+    with SessionLocal() as db:
+        statement = select(TerritoryZone).order_by(TerritoryZone.name)
+        if not include_archived:
+            statement = statement.where(TerritoryZone.is_active.is_(True))
+        rows = db.scalars(statement).all()
+    for row in rows:
+        typer.echo(f"{row.name}\t{row.id}\t{'active' if row.is_active else 'archived'}")
+
+
+@zone_app.command("add")
+def zone_add(name: str) -> None:
+    with SessionLocal() as db:
+        try:
+            row = create_zone(db, name=name, actor_user_id=None)
+        except ValueError as exc:
+            raise typer.BadParameter(str(exc)) from exc
+    typer.echo(f"Zona creata: {row.name} ({row.id})")
+
+
+@zone_app.command("rename")
+def zone_rename(zone_id: str, name: str) -> None:
+    with SessionLocal() as db:
+        try:
+            row = update_zone(
+                db, zone_id=zone_id, name=name, active=None, actor_user_id=None
+            )
+        except ValueError as exc:
+            raise typer.BadParameter(str(exc)) from exc
+    typer.echo(f"Zona rinominata: {row.name}")
+
+
+@zone_app.command("set-active")
+def zone_set_active(
+    zone_id: str, active: bool = typer.Option(..., "--active/--inactive")
+) -> None:
+    with SessionLocal() as db:
+        try:
+            row = update_zone(
+                db, zone_id=zone_id, name=None, active=active, actor_user_id=None
+            )
+        except ValueError as exc:
+            raise typer.BadParameter(str(exc)) from exc
+    typer.echo(f"{row.name}: {'attiva' if row.is_active else 'archiviata'}")
+
+
+@zone_app.command("assign")
+def zone_assign(territory: int, zone_id: str) -> None:
+    with SessionLocal() as db:
+        territory_row = db.scalar(select(Territory).where(Territory.number == territory))
+        if not territory_row:
+            raise typer.BadParameter("Territorio non trovato")
+        try:
+            row = assign_territory_zone(
+                db,
+                territory_id=territory_row.id,
+                zone_id=zone_id,
+                actor_user_id=None,
+            )
+        except ValueError as exc:
+            raise typer.BadParameter(str(exc)) from exc
+    typer.echo(f"Territorio {row.number}: {row.zone.name}")
 
 
 def _print_run(run: GenerationRun, changed: bool | None = None) -> None:

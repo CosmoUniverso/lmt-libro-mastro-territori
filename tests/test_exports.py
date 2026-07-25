@@ -11,4 +11,6 @@ def test_circulation_exports_are_generated(db, admin):
     csv_data = circulation_as_csv(report)
     json_data = circulation_as_json(report)
     assert "territory_number" in csv_data
+    assert "zone_name" in csv_data
+    assert "Zona da definire" in csv_data
     assert '"territory_number": 50' in json_data

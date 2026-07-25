@@ -12,7 +12,7 @@
     <label>Territorio
       <select name="territory_id" required>
       {% for item in territory_cards %}
-        <option value="{{ item.territory.id }}">{{ item.territory.number }}</option>
+        <option value="{{ item.territory.id }}">{{ item.territory.number }} · {{ item.territory.zone.name }}</option>
       {% endfor %}
       </select>
     </label>
@@ -50,7 +50,8 @@
   <div class="territory-grid">
   {% for item in territory_cards %}
     <article class="territory-card">
-      {% if can_view_maps %}<a class="territory-number territory-link" href="/territories/{{ item.territory.id }}">{{ item.territory.number }}</a>{% else %}<strong class="territory-number">{{ item.territory.number }}</strong>{% endif %}
+      <a class="territory-number territory-link" href="/territories/{{ item.territory.id }}">{{ item.territory.number }}</a>
+      <span class="territory-zone-label">{{ item.territory.zone.name }}</span>
       <span class="status {{ 'ok' if item.states.physical else 'busy' }}">Fisico</span>
       <span class="status {{ 'ok' if item.states.digital else 'busy' }}">Digitale</span>
     </article>
@@ -67,7 +68,7 @@
     {% for row in assignment_rows %}
       {% set assignment = row.assignment %}
       <tr class="{{ 'overdue-row' if row.overdue else '' }}">
-        <td>{{ assignment.territory.number }}</td>
+        <td><a class="territory-link" href="/territories/{{ assignment.territory.id }}">{{ assignment.territory.number }}</a><br><span class="zone-badge">{{ assignment.territory.zone.name }}</span></td>
         <td>{{ assignment.person.display_name }}</td>
         <td>{% for link in assignment.copies if not link.returned_at %}{{ 'Fisico' if link.copy.kind.value == 'physical' else 'Digitale' }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
         <td>{{ assignment.campaign.name if assignment.campaign else '' }}{% if assignment.tags %}<br><span class="muted">{% for tag in assignment.tags %}{{ tag.name }}{% if not loop.last %}, {% endif %}{% endfor %}</span>{% endif %}</td>

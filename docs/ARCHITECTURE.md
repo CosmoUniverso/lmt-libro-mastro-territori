@@ -25,7 +25,8 @@ assegnazioni  percorrenza  generatore  documenti
 - `app/services/assignments.py`: uscita, rientro e anti-doppione;
 - `app/services/availability.py`: territori disponibili e ordinamenti;
 - `app/services/circulation.py`: percorrenza;
-- `app/services/campaigns.py`: campagne e tag;
+- `app/services/campaigns.py`: campagne e tag delle assegnazioni;
+- `app/services/territory_zones.py`: tag zona obbligatori, assegnazione e vincoli amministrativi;
 - `app/services/users.py`: account, ruoli e protezioni amministrative;
 - `app/services/notifications.py`: ritardi e deduplicazione;
 - `app/services/generator_integration.py`: fingerprint, subprocess, import e run;
@@ -48,6 +49,6 @@ assegnazioni  percorrenza  generatore  documenti
 
 ## Persistenza
 
-PostgreSQL conserva relazioni, ruoli, assegnazioni, campagne, tag, indirizzi, run, metadati, hash, notifiche e audit. Il filesystem locale conserva workbook, mappe, tabelle, esportazioni, log e backup.
+PostgreSQL conserva relazioni, ruoli, assegnazioni, storico, campagne, tag assegnazione, tag zona, indirizzi, run, metadati, hash, notifiche e audit. Il filesystem locale conserva workbook, mappe, tabelle, esportazioni, log e backup.
 
 Codice, database e dati privati occupano directory separate; l'interfaccia può quindi essere sostituita senza migrare lo storico.

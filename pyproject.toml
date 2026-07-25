@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lmt-libro-mastro-territori"
-version = "0.5.0"
+version = "0.6.0"
 description = "Libro mastro locale e integrazione con il Generatore di Territori"
 readme = "README.md"
 requires-python = ">=3.12"

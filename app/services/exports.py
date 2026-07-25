@@ -14,7 +14,7 @@ def circulation_as_csv(report: dict) -> str:
     output = io.StringIO()
     writer = csv.DictWriter(
         output,
-        fieldnames=["territory_number", "returns_6m", "returns_12m", "last_return_at"],
+        fieldnames=["territory_number", "zone_name", "returns_6m", "returns_12m", "last_return_at"],
         extrasaction="ignore",
     )
     writer.writeheader()

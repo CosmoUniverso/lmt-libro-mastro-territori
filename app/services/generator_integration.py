@@ -5,6 +5,7 @@ import json
 import re
 import shutil
 import subprocess
+from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -29,6 +30,7 @@ from app.models import (
 )
 from app.services.audit import record_audit
 from app.services.generator_maps import write_mesh_maps
+from app.services.territory_zones import DEFAULT_ZONE_NAME, ensure_zone, normalize_zone_name
 
 
 class GeneratorIntegrationError(RuntimeError):
@@ -404,6 +406,24 @@ def _prepare_runtime_documents(
     return global_map, documents
 
 
+def _canonical_zone_label(value: str | None) -> str:
+    clean = " ".join(str(value or "").split())
+    if not clean:
+        return DEFAULT_ZONE_NAME
+    if clean.casefold().startswith("zona "):
+        return clean
+    return f"Zona {clean}"
+
+
+def _dominant_zone_name(addresses: list[dict[str, Any]]) -> str:
+    labels = [_canonical_zone_label(row.get("zone")) for row in addresses if row.get("zone")]
+    if not labels:
+        return DEFAULT_ZONE_NAME
+    counts = Counter(normalize_zone_name(label) for label in labels)
+    winner = sorted(counts, key=lambda key: (-counts[key], key))[0]
+    return sorted((label for label in labels if normalize_zone_name(label) == winner), key=str.casefold)[0]
+
+
 def _assert_bootstrap_reset_allowed(db: Session) -> None:
     count = db.scalar(select(func.count()).select_from(Assignment)) or 0
     if count:
@@ -429,8 +449,15 @@ def _replace_catalog(
     family_total = 0
     for item in territories:
         number = int(item["number"])
+        zone = ensure_zone(
+            db,
+            name=_dominant_zone_name(item["addresses"]),
+            actor_user_id=actor_user_id,
+            audit_creation=True,
+        )
         territory = Territory(
             number=number,
+            zone_id=zone.id,
             title=item.get("title"),
             source_generation_run_id=run.id,
             family_count=int(item.get("families") or 0),
