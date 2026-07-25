@@ -1,15 +1,15 @@
 {
   "project": "LMT - Libro Mastro Territori",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "classification": "PILOT_CANDIDATE",
-  "generated_at": "2026-07-25T15:17:28.166103+00:00",
+  "generated_at": "2026-07-25T18:32:37.976189+00:00",
   "repository_slug": "CosmoUniverso/lmt-libro-mastro-territori",
-  "git_commit_before_manifest": "220b255e5a407bfd7225d52963eae57506447760",
+  "git_commit_before_manifest": "9b253d2d5dfc2bd90e436b1dec3257c06b7b4064",
   "repository_visibility_recommended": "private",
   "verification": {
-    "automated_tests_passed": 32,
+    "automated_tests_passed": 39,
     "automated_tests_failed": 0,
-    "alembic_head": "84d2986f6f51",
+    "alembic_head": "c3f5b1a7d942",
     "alembic_check": "clean",
     "python_compile": "passed",
     "editable_packaging": "passed",
@@ -19,11 +19,11 @@
       "territories_importable": 191,
       "addresses": 1297,
       "families": 28705,
-      "rerun_for_0_5_0": false
+      "rerun_for_0_6_0": false
     }
   },
   "sensitive_data_included": false,
-  "file_count_excluding_manifest": 126,
+  "file_count_excluding_manifest": 131,
   "files": [
     {
       "path": ".dockerignore",
@@ -42,8 +42,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 2159,
-      "sha256": "9dbc610e1e9c6345669ed04f96ddb9f2849035649e19ca7d58071ca80c9c003e"
+      "bytes": 3144,
+      "sha256": "f906f5a64a6bbdc7566c350ebdcb2bc00c180c8e325e9d5fa56e758407eca0de"
     },
     {
       "path": "CONTRIBUTING.md",
@@ -52,23 +52,23 @@
     },
     {
       "path": "PROJECT_FREEZE.md",
-      "bytes": 2480,
-      "sha256": "bb2634deeb0426c449c074f409fcdc783cfdb9c91e61870a72b6e25d4f66263c"
+      "bytes": 3117,
+      "sha256": "618dcc5d79597dea4041fce149518366f8b8e1572acd303c82f13cee764bb75f"
     },
     {
       "path": "README.md",
-      "bytes": 5667,
-      "sha256": "dddd7102a97c7b0941fda31740ab60e6dd7a0f0c9af76d45336d76948bc32f2d"
+      "bytes": 6031,
+      "sha256": "2ee41ac0929a7e9e5a40ffbf3a9d633215226a524d5ac9b008b3070ce6433f2a"
     },
     {
       "path": "SECURITY.md",
       "bytes": 703,
-      "sha256": "3f7f2570a169b74e2905b680ff9e22f2109073bce179a6950965dacd388ae868"
+      "sha256": "d0ff10bec4fe767d9af412925ca0a311b28f8988960bf9fe126f25022d54de78"
     },
     {
       "path": "VERIFICATION_REPORT.md",
-      "bytes": 2526,
-      "sha256": "67d8c88e50c1109e8581b51587148181f32fd1f4e16e446cfa4dbbbb4055cd56"
+      "bytes": 3597,
+      "sha256": "0aa4e569da19be8162859bfe9b01ed29970d5a6a89b9533f1601530ca13fadec"
     },
     {
       "path": "alembic.ini",
@@ -91,6 +91,11 @@
       "sha256": "5fdec46f48ee7222885d9c41a2b2d8935549cbcadec296bf922c1b00e3a7a150"
     },
     {
+      "path": "alembic/versions/c3f5b1a7d942_territory_zones_and_history.py",
+      "bytes": 3239,
+      "sha256": "82b6234c9564eb3a3fbbfea1f03d7d4d6b7cc77c086327848ab052a8ef7c8544"
+    },
+    {
       "path": "alembic/versions/de09008b2848_initial_schema.py",
       "bytes": 12383,
       "sha256": "bb33b949a66f397d73bdf367c7eaaf00cc42708ed5a866edb6b035a595645116"
@@ -98,7 +103,7 @@
     {
       "path": "app/__init__.py",
       "bytes": 22,
-      "sha256": "2c12b8ea17aeb6f9f72a6b02aca218bbc4508a46df9e365a8f6c45ad769e0b34"
+      "sha256": "7080f58cb9c2fef8f8f0680c37a61bd4503726c43de73366087991604f131616"
     },
     {
       "path": "app/api/__init__.py",
@@ -107,8 +112,8 @@
     },
     {
       "path": "app/api/router.py",
-      "bytes": 17778,
-      "sha256": "4546bd700b112c19dc64813d275593fe7660ead37f7b3ad6c74ba36e98abfccc"
+      "bytes": 23023,
+      "sha256": "1c9832cad40dc2d0506fb4c081c3e7c669437706f88feb298c358af41a35e871"
     },
     {
       "path": "app/auth.py",
@@ -117,18 +122,18 @@
     },
     {
       "path": "app/bootstrap.py",
-      "bytes": 523,
-      "sha256": "72970b76721897d6864f7ae378f6d08d71ee72bdc94f541ef44a7a661f510269"
+      "bytes": 675,
+      "sha256": "fcb8ef9579e17eef6e7042029916423bfb9cb91704516dfed7bd8e7ef9ea275a"
     },
     {
       "path": "app/cli.py",
-      "bytes": 18683,
-      "sha256": "293242afda67266779954055a099bac0de3cab83057a63dd05e56df77602088e"
+      "bytes": 21285,
+      "sha256": "d8e44bb9504f460caa507cf2427ae85603f3054d66afb3340091b38df2e36c84"
     },
     {
       "path": "app/config.py",
       "bytes": 3168,
-      "sha256": "8dedac6082d522423e2cdbc10f3097b238ba501a83e91e1fec995fce792883ae"
+      "sha256": "0f3fab3361e68d7a7eaf719af431f6a454708509ac7151daf46533dfcb231352"
     },
     {
       "path": "app/csrf.py",
@@ -147,8 +152,8 @@
     },
     {
       "path": "app/main.py",
-      "bytes": 1603,
-      "sha256": "11e7a3425025db3dd8cbf969fdfa87dc620755e3c8a8cf62938a3b7e00ce77f1"
+      "bytes": 1609,
+      "sha256": "47b2cc93e3cda956b1440772ada741115a8b6a0e53cb74b7b5d40f15c8131ae8"
     },
     {
       "path": "app/middleware.py",
@@ -157,13 +162,13 @@
     },
     {
       "path": "app/models.py",
-      "bytes": 15890,
-      "sha256": "94dcd2a35c6f9c805b91bb54b23f6499bb578a14d5c525b0e1b834528463857f"
+      "bytes": 16695,
+      "sha256": "70aa5622b8bba22332220e52e1f5d126460d62baf873a65ac887863d086470df"
     },
     {
       "path": "app/schemas.py",
-      "bytes": 1865,
-      "sha256": "5614118d0efa1879ee661c76d6425c7f21b7de6796bdfd5447f95e08be6a8423"
+      "bytes": 2162,
+      "sha256": "95d9e1f3f9170a5b9baae3bae75230d0d2e3f2f0fc3d2068dd6c3900a78850f9"
     },
     {
       "path": "app/security.py",
@@ -187,8 +192,8 @@
     },
     {
       "path": "app/services/availability.py",
-      "bytes": 2520,
-      "sha256": "4830caefd177a27d1afc49e69772c8844b39c4816af41e64b49db1104a9fd8fb"
+      "bytes": 2596,
+      "sha256": "9885f79e68ab3b61d81814cafde02a83e6bba415d14a8d38a0af210074cdc406"
     },
     {
       "path": "app/services/campaigns.py",
@@ -197,23 +202,23 @@
     },
     {
       "path": "app/services/catalog.py",
-      "bytes": 2701,
-      "sha256": "1bf60c52de440e6279678595cef78063e7dc6207fd888a7b9a4a671245b7398c"
+      "bytes": 2800,
+      "sha256": "1d33fb722c703aba6466b9725831eb0e8416f8e69cba306203e1ded582a7af82"
     },
     {
       "path": "app/services/circulation.py",
-      "bytes": 2719,
-      "sha256": "3d1760e1db0ebe3af1895e1a57c2170f0827845070a72e68c3ad47db3406fe56"
+      "bytes": 2862,
+      "sha256": "cc1811c34e7cf10373cd6f6788758086886154cb9f3c857698a77c38e6bc7a94"
     },
     {
       "path": "app/services/exports.py",
-      "bytes": 914,
-      "sha256": "8a3a2958a9c4722d1a269b7d6c4b50e10eb39d914e23aac7fc6ba4671b32a8f2"
+      "bytes": 927,
+      "sha256": "e1d104f212e59a17fcd2471874c6aa59bc3d89aa6e8a3dcaf4e96135661542fe"
     },
     {
       "path": "app/services/generator_integration.py",
-      "bytes": 23521,
-      "sha256": "822fe76e30e9a8debdea0391bfb68b5a2daf7064c0a2dd74ced784f46011a76d"
+      "bytes": 24564,
+      "sha256": "5c80efb25e9926cdfabb0d71a349375739692701b8e3f31c2dbbda0b3e4e016e"
     },
     {
       "path": "app/services/generator_maps.py",
@@ -224,6 +229,11 @@
       "path": "app/services/notifications.py",
       "bytes": 1778,
       "sha256": "4d5c381cd3650f6591c03027f34eb00081dd298487e74a5216b7395f096b0a02"
+    },
+    {
+      "path": "app/services/territory_zones.py",
+      "bytes": 5080,
+      "sha256": "ab384e061106daa752c409dbb972590b454ddf346be0b650e0b83ee773aada55"
     },
     {
       "path": "app/services/users.py",
@@ -237,13 +247,13 @@
     },
     {
       "path": "app/static/app.css",
-      "bytes": 5297,
-      "sha256": "d32d72da8c70eddb05e6d77eb8c28aa358148c7e286b36f1fed656537db28c22"
+      "bytes": 7031,
+      "sha256": "1e405ee7fc5acd816a2d836ff7922924e316e0551be80eb1038daabcd5883af1"
     },
     {
       "path": "app/static/app.js",
-      "bytes": 153,
-      "sha256": "b7abdc59721ab9645e731639e0f844cdd9289c08c74678b1bc84c8a894fe4b77"
+      "bytes": 573,
+      "sha256": "f79574ec783715826329180dfc23798b4ff5679af9594dca7a74e9e24a5a4a74"
     },
     {
       "path": "app/static/manifest.webmanifest",
@@ -257,13 +267,13 @@
     },
     {
       "path": "app/templates/availability.html",
-      "bytes": 1792,
-      "sha256": "a26c1543df4483c673a59c088526217d0c910fef089b4ec1c537d488a70f59c6"
+      "bytes": 2047,
+      "sha256": "e92296474e65b4a5b0dd5fa3ef85079da6ba1ce821d247c1eae5ae7a08ed8d8f"
     },
     {
       "path": "app/templates/base.html",
-      "bytes": 1254,
-      "sha256": "228984b682f6c79d2e1552e97d68f7cfba0dcfdb3b23b39df69fd0256d3e3257"
+      "bytes": 1295,
+      "sha256": "a208f087598d11c870856d93fcd71bade9ae0af335c245c812ba2254819e1d0b"
     },
     {
       "path": "app/templates/campaigns.html",
@@ -272,13 +282,13 @@
     },
     {
       "path": "app/templates/circulation.html",
-      "bytes": 1198,
-      "sha256": "922e06f9bc41ac846ffb3521e7c495f38f98b5228ebc9709a0b1f6376b72eb97"
+      "bytes": 1392,
+      "sha256": "16d3246a9b04f04c53a644caae6f9b0a74a59d29c5df58a92df9cd3a4870a305"
     },
     {
       "path": "app/templates/dashboard.html",
-      "bytes": 4158,
-      "sha256": "467702469d513befb39b93c10646d772066d36a58cc4b5fec0351f604e1ba806"
+      "bytes": 4311,
+      "sha256": "e4ff8279980b68baf92d675849d6e372cf52b7f5e674f649397c216091cd8a84"
     },
     {
       "path": "app/templates/generator.html",
@@ -302,8 +312,13 @@
     },
     {
       "path": "app/templates/territory_detail.html",
-      "bytes": 1452,
-      "sha256": "fa1d1af334177a2d1fd6bdbc615c2af3d864a1426f02f7ff972fdb502430a8c9"
+      "bytes": 4376,
+      "sha256": "4356f7aebd69c3e729c898d70808609d1062761d330e4ac7693acfd6c33c1d20"
+    },
+    {
+      "path": "app/templates/territory_zones.html",
+      "bytes": 3792,
+      "sha256": "27b0149d2e813ea867a838842b0b77debaac51cff17c55c4da79e82c6c16035f"
     },
     {
       "path": "app/templates/users.html",
@@ -322,8 +337,8 @@
     },
     {
       "path": "app/web/router.py",
-      "bytes": 23940,
-      "sha256": "186da5ca5c84c76a916f85f0399b957d389288a3c67355844bfcf7f022df4a10"
+      "bytes": 28047,
+      "sha256": "7abf12b36ef7e47e4314aceebe393cab19bf5b57ef9b4504fbc89cb460845146"
     },
     {
       "path": "deploy/Caddyfile",
@@ -338,7 +353,7 @@
     {
       "path": "deploy/compose.yaml",
       "bytes": 3756,
-      "sha256": "4e032ef2bbbcee69f40fe20e3ac6b5c93dc442ea7ca5a0df38c57a17ee501bfc"
+      "sha256": "4dbec6c83e12aa4c6e7a54454ee7ef2027133d5f7b37f522da12ee182be0cf0c"
     },
     {
       "path": "deploy/windows/install-wsl2.ps1",
@@ -357,18 +372,18 @@
     },
     {
       "path": "docs/00_START_HERE.md",
-      "bytes": 1154,
-      "sha256": "04e4be105594b29e14b38cc05504e228c6824972797a0a1ef3074bc3edfd2f6e"
+      "bytes": 1346,
+      "sha256": "78ca5552f78a93de873fcd7a05f17ca4a09bea21a8a1e973ea2af2519dd02888"
     },
     {
       "path": "docs/API.md",
-      "bytes": 1877,
-      "sha256": "cf153a6a3adfd6a61b296c17b8614b26b0309eb1b7af94fb5c3fb6bb6b8f4d17"
+      "bytes": 2152,
+      "sha256": "01566766e5afb6db5344d3aa4ceba3140f95f0bee8f07e631fc7d33754e6ec14"
     },
     {
       "path": "docs/ARCHITECTURE.md",
-      "bytes": 2065,
-      "sha256": "61bd99f980227dc4aa2029af77bb684c2fc5f4bf75f0b9a3168d95f3fad726e6"
+      "bytes": 2214,
+      "sha256": "f36c51b2c7afcefd49796b4b2ac173d9fc530f6643249bc4daac0abedea68d34"
     },
     {
       "path": "docs/BACKUP_RESTORE.md",
@@ -377,18 +392,18 @@
     },
     {
       "path": "docs/CLI.md",
-      "bytes": 2137,
-      "sha256": "5b9f8cf6e82e90b7a334596b7bd61c59e37a08e0fe1edba7667576d4ad3f993d"
+      "bytes": 2421,
+      "sha256": "0c1765ce9c50b81e89b1b725f6e3aa935d1713acdbfb78324f6adb14000afec3"
     },
     {
       "path": "docs/DATA_DICTIONARY.md",
-      "bytes": 1438,
-      "sha256": "29b2028593c12e6a29f2a3cef884d120c936f6f811db1a5874de6f6b7a62a6f3"
+      "bytes": 1752,
+      "sha256": "f7a1eaf4c590f7565f0438f71699ab3ffe5c046a46e3d94694a82b3c69da7800"
     },
     {
       "path": "docs/DOMAIN.md",
-      "bytes": 1598,
-      "sha256": "57e5624be9de46fc7eb87042b41da2a184ca3628c42b9f5c5817e2a1997f3960"
+      "bytes": 2079,
+      "sha256": "94d7faf9690cae68392e822821905fc633dbcc7bfb7adb96fff8a850ad80c394"
     },
     {
       "path": "docs/HTTPS_LOCAL.md",
@@ -422,8 +437,8 @@
     },
     {
       "path": "docs/ROADMAP.md",
-      "bytes": 1567,
-      "sha256": "3197cc836232fa5b1338c5541dcc43cce76577ae2ae003606562761be52f5ab5"
+      "bytes": 1906,
+      "sha256": "8320a5c83ddb399e10fbdb96a382e5c4e331d81d771b541f1193c78664241b40"
     },
     {
       "path": "docs/SECURITY.md",
@@ -434,6 +449,11 @@
       "path": "docs/SERVER_QUICKSTART.md",
       "bytes": 2474,
       "sha256": "28d22f3dd8f5f96d0cae4e3737a88cd627a1749e8dc9c4515357d9906162398f"
+    },
+    {
+      "path": "docs/TERRITORY_ZONES_AND_HISTORY.md",
+      "bytes": 2804,
+      "sha256": "c4400e686247bc68aeff8c5992014e8b80910e85d9d79e0d2d00e1b2141dbb23"
     },
     {
       "path": "docs/TROUBLESHOOTING.md",
@@ -508,7 +528,7 @@
     {
       "path": "pyproject.toml",
       "bytes": 1197,
-      "sha256": "468cb1420b8d7f30acb941785cc884a5826c99731c940cf1b7a137c3cdf6d7d6"
+      "sha256": "fb2d6c95d47433c06b95e96da87e84dc058a05fa80007ca0aa21c0bed44cb485"
     },
     {
       "path": "requirements-dev.txt",
@@ -528,7 +548,7 @@
     {
       "path": "scripts/generate_release_manifest.py",
       "bytes": 3086,
-      "sha256": "cf2fc9a72ae149233c2397eb4455937ff06d8eb9f0c40161e317a9a0f8d8f93e"
+      "sha256": "94bcc9956448dbe56d04084fe5c2806f48c7693393683a8761139c3373f094e2"
     },
     {
       "path": "scripts/generator_sync.sh",
@@ -592,8 +612,8 @@
     },
     {
       "path": "tests/test_availability.py",
-      "bytes": 1333,
-      "sha256": "becaaec97b52aebd116af21eb84e7610962540ff46d7e645622578e8f33287d8"
+      "bytes": 1458,
+      "sha256": "79152b081f142dac34c3ea06b0709892bb73f9c1b7f5e25de31dfa2f18f3e5ff"
     },
     {
       "path": "tests/test_campaigns_users.py",
@@ -602,8 +622,8 @@
     },
     {
       "path": "tests/test_circulation.py",
-      "bytes": 2022,
-      "sha256": "643eb8140b119179550d8ae99371071f49c9107549979dc5f7867f4ba4cbac4f"
+      "bytes": 2072,
+      "sha256": "b845d4c9389ea17177a4c2354202562d8398cfb8318ddcac4c1bead406e43e4a"
     },
     {
       "path": "tests/test_config_validation.py",
@@ -612,8 +632,8 @@
     },
     {
       "path": "tests/test_exports.py",
-      "bytes": 579,
-      "sha256": "ab5fea7ad2d24868eb6d3118401d607dd482eb95b41da4c023cbd2e2995477aa"
+      "bytes": 656,
+      "sha256": "99ff765685deb797c6723fce5881fee285d4c0fca811eb378d90488316028d96"
     },
     {
       "path": "tests/test_generator_authorization.py",
@@ -639,6 +659,11 @@
       "path": "tests/test_notifications.py",
       "bytes": 1088,
       "sha256": "88a63263fa71a7e5e708143e0cd00a2315fc52af4db0e7cc7366ffce435c34de"
+    },
+    {
+      "path": "tests/test_territory_zones_history.py",
+      "bytes": 8374,
+      "sha256": "62802ba6208eb3d000db92beffa3a3ea881fe5cdbd5a3e1058d7cdbdccd54bad"
     },
     {
       "path": "tests/test_timeutils.py",
