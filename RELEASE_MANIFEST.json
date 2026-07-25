@@ -2,9 +2,9 @@
   "project": "LMT - Libro Mastro Territori",
   "version": "0.5.0",
   "classification": "PILOT_CANDIDATE",
-  "generated_at": "2026-07-25T15:08:48.783433+00:00",
+  "generated_at": "2026-07-25T15:17:28.166103+00:00",
   "repository_slug": "CosmoUniverso/lmt-libro-mastro-territori",
-  "git_commit_before_manifest": "8e761dd31b1e35d5ff950d64ab3adae8b0fae0c4",
+  "git_commit_before_manifest": "220b255e5a407bfd7225d52963eae57506447760",
   "repository_visibility_recommended": "private",
   "verification": {
     "automated_tests_passed": 32,
@@ -23,7 +23,7 @@
     }
   },
   "sensitive_data_included": false,
-  "file_count_excluding_manifest": 124,
+  "file_count_excluding_manifest": 126,
   "files": [
     {
       "path": ".dockerignore",
@@ -57,8 +57,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 5587,
-      "sha256": "aef700d2996a936524c11a1020e6091d7c42f6ffa694c9526bfed0e065756f8f"
+      "bytes": 5667,
+      "sha256": "dddd7102a97c7b0941fda31740ab60e6dd7a0f0c9af76d45336d76948bc32f2d"
     },
     {
       "path": "SECURITY.md",
@@ -431,6 +431,11 @@
       "sha256": "2471a1fc2281e170a91906c818008aa95c1912fc7df375526de280c602f0c76d"
     },
     {
+      "path": "docs/SERVER_QUICKSTART.md",
+      "bytes": 2474,
+      "sha256": "28d22f3dd8f5f96d0cae4e3737a88cd627a1749e8dc9c4515357d9906162398f"
+    },
+    {
       "path": "docs/TROUBLESHOOTING.md",
       "bytes": 2187,
       "sha256": "79f6a4bda2f53b512103ef9e58b70180c7f764ea615b8d8bad41abeff00b12a7"
@@ -554,6 +559,11 @@
       "path": "scripts/run_dev.sh",
       "bytes": 185,
       "sha256": "08e8dace672539794b4ec968b332350da77a0c1b7f1dc0df383b58aebdfd6909"
+    },
+    {
+      "path": "scripts/server_first_install.sh",
+      "bytes": 1326,
+      "sha256": "510fe6171c939903188d5a09f0fead8146c5e672ce8a1496e208dc7576f4f46a"
     },
     {
       "path": "scripts/verify.sh",

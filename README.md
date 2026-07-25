@@ -133,6 +133,7 @@ Non committare:
 Iniziare da [`docs/00_START_HERE.md`](docs/00_START_HERE.md).
 
 - installazione pilot: [`docs/PILOT_DEPLOYMENT.md`](docs/PILOT_DEPLOYMENT.md)
+- avvio rapido server: [`docs/SERVER_QUICKSTART.md`](docs/SERVER_QUICKSTART.md)
 - HTTPS locale: [`docs/HTTPS_LOCAL.md`](docs/HTTPS_LOCAL.md)
 - utenti e permessi: [`docs/USER_MANAGEMENT.md`](docs/USER_MANAGEMENT.md)
 - backup/ripristino: [`docs/BACKUP_RESTORE.md`](docs/BACKUP_RESTORE.md)
