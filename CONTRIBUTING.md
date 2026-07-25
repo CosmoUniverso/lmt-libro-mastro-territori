@@ -1,34 +1,30 @@
-# Contribuire a LMT
+# Contribuire e mantenere LMT
 
-## Principi
+## Flusso obbligatorio
 
-- non committare dati territoriali reali;
-- non introdurre dipendenze cloud nel runtime;
-- mantenere compatibilità API o incrementare la versione;
-- aggiungere migrazioni per ogni modifica persistente;
-- aggiungere test per ogni regola di dominio;
-- aggiornare documentazione, changelog e ADR quando necessario.
+1. creare un branch;
+2. descrivere il problema e il comportamento atteso;
+3. aggiungere o aggiornare test;
+4. aggiornare migrazioni, API e documentazione quando necessario;
+5. eseguire `python -m pytest -q`;
+6. eseguire `python -m alembic check` su un database migrato;
+7. verificare che nessun dato reale sia incluso;
+8. aprire una pull request;
+9. far revisionare da un secondo gestore per modifiche a schema, permessi o generatore.
 
-## Verifica locale
+## Commit
 
-```bash
-python -m pip install -r requirements.txt
-PYTHONPATH=. pytest -q
-python -m alembic upgrade head
-python -m alembic check
-```
+Usare messaggi espliciti, ad esempio:
 
-## Dati riservati
+- `feat(generator): add staged reconciliation preview`
+- `fix(assignments): reject duplicate digital checkout`
+- `docs(operations): document restore drill`
 
-Non inserire nel repository:
+## Regole non negoziabili
 
-- censimenti;
-- indirizzi o coordinate reali;
-- cache di geocodifica;
-- grafi pedonali;
-- workbook generati reali;
-- mappe reali;
-- database;
-- backup;
-- `.env`;
-- password, token o chiavi.
+- nessuna modifica diretta del database di produzione;
+- nessuna regola di dominio soltanto nella UI;
+- nessun dato reale nel repository;
+- nessuna dipendenza cloud implicita;
+- nessuna migrazione distruttiva senza backup, test e procedura rollback;
+- nessun cambio di significato della percorrenza senza ADR e nuova versione API.

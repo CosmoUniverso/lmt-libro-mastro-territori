@@ -1,117 +1,93 @@
-# Rapporto di verifica — LMT v0.4.0 development baseline
+# Verification report — LMT 0.4.0
 
-Data: 2026-07-25
+Data verifica: 2026-07-25
 
-## Stato
-
-**DEVELOPMENT_BASELINE — non production-ready**
-
-## Regola di percorrenza verificata
-
-Una assegnazione completata vale un solo rientro del territorio:
-
-- fisico: 1;
-- digitale: 1;
-- fisico e digitale nella stessa assegnazione: 1.
-
-Il conteggio usa la chiusura dell'assegnazione; il numero di copie non moltiplica la percorrenza.
-
-## Verifiche automatiche eseguite
+## Codice e test automatici
 
 Comando:
 
 ```bash
-PYTHONPATH=. pytest -q
+python -m pytest -q
 ```
 
-Risultato riprodotto il 2026-07-25:
+Risultato verificato:
 
-```text
-19 passed in 4.04s
-```
+- 19 test superati;
+- 0 test falliti;
+- compilazione Python superata per `app`, `alembic` e `tests`.
 
-Copertura funzionale verificata:
+Copertura funzionale dei test:
 
-- fisico e digitale nella stessa assegnazione conteggiati come un rientro;
-- blocco della doppia assegnazione della stessa copia;
-- assegnazione separata di fisico e digitale;
-- finestre di percorrenza a 6 e 12 mesi;
-- totali percorrenza;
-- export CSV e JSON;
-- rientro dopo riapertura della sessione database;
-- notifiche oltre soglia deduplicate;
-- API pubblica health;
-- API protetta con token;
-- login web e dashboard;
-- manifest PWA locale;
-- autorizzazione della sezione Generatore;
-- import del workbook del Generatore;
-- blocco del reset dopo la prima assegnazione;
-- generazione mappa HTML autonoma senza richieste esterne.
+- fisico+digitale conteggiati come un'unica assegnazione;
+- blocco doppia uscita;
+- rientro e percorrenza;
+- notifiche;
+- API e login;
+- PWA locale;
+- generazione mappe standalone;
+- import workbook;
+- creazione copie e documenti;
+- blocco reset dopo la prima assegnazione;
+- restrizione mappe e indirizzi ad admin/Reparto Territori.
 
-## Verifica sul dataset reale disponibile
+## Migrazioni
 
-È stata riprodotta l'integrazione con il Generatore di Territori V13 sui file locali forniti.
+Verificato su database SQLite vuoto:
 
-Run end-to-end verificato:
+- upgrade `base -> de09008b2848 -> 84d2986f6f51` completato;
+- revisione corrente `84d2986f6f51 (head)`;
+- `python -m alembic check`: nessuna operazione mancante.
 
-- versione generatore rilevata: `13.0.1-alpha`;
-- modalità: `bootstrap_reset`;
-- stato: `completed`;
-- territori importati: **191**;
-- indirizzi/unità importati: **1.297**;
-- famiglie: **28.705**;
-- workbook, input e mappa registrati con SHA-256;
-- mappa globale HTML autonoma generata;
-- tabelle e mappe per territorio generate nello storage locale.
+## Esecuzione reale del Generatore incorporato
 
-Nota: il workbook V13 disponibile produce 191 territori importabili nel catalogo LMT. Il progetto Generatore menziona anche territori speciali in altri report; il contratto di importazione LMT attuale importa i fogli `Territorio NNN` presenti nel workbook. Qualsiasi differenza deve essere riconciliata esplicitamente prima della produzione.
+Motore verificato: `13.0.1-alpha`.
 
-## Protezioni implementate nell'integrazione
+Il servizio LMT ha avviato realmente il motore incorporato usando il dataset, la configurazione, il grafo e le cache private V13 disponibili nell'ambiente di verifica.
 
-- fingerprint SHA-256 degli input;
-- esecuzione saltata quando gli input non cambiano;
-- validazione del workbook prima dell'importazione;
-- transazione e audit;
-- reset iniziale consentito soltanto senza storico di assegnazioni;
-- dopo l'avvio operativo, modifica catalogo bloccata finché non sarà implementata la riconciliazione incrementale;
-- dati reali esclusi dal repository tramite `.gitignore`.
+Risultato riprodotto:
 
-## Ambiente verificato
+- 191 territori importati;
+- 1.297 indirizzi importati;
+- 28.705 famiglie;
+- 382 copie create;
+- 191 versioni documentali;
+- 191 mappe territoriali HTML;
+- 191 tabelle territoriali XLSX;
+- 1 mappa generale HTML;
+- workbook e log prodotti;
+- versione motore rilevata correttamente;
+- nessun URL HTTP/HTTPS nella mappa generata;
+- nessun uso di `innerHTML` nella mappa generata;
+- seconda sincronizzazione con fonti invariate registrata come `skipped`;
+- durata end-to-end osservata: 23,87 s;
+- memoria massima osservata dal processo di comando: 294.436 KiB.
 
-- Python 3.13.5;
-- FastAPI;
-- SQLAlchemy 2;
-- Pydantic 2;
-- Alembic;
-- SQLite del runtime Python per i test;
-- Generatore di Territori V13 eseguito localmente sui file forniti.
+I risultati V15 dichiarati nei materiali precedenti non sono attribuiti a questa verifica: il motore eseguibile incorporato e riprodotto qui è V13 e genera 191 territori.
+
+## Vincoli verificati nel pacchetto
+
+- dati reali non inclusi nel repository;
+- `.env` escluso;
+- cache, grafi, distanze, database e output reali esclusi;
+- mappe servite solo tramite endpoint autenticati;
+- UI Generatore nascosta e vietata ai viewer;
+- service worker limitato agli asset statici.
 
 ## Non verificato in questo ambiente
 
 Dati insufficienti per verificare:
 
-- PostgreSQL reale;
+- PostgreSQL 17 reale;
 - Docker Compose;
-- WSL2 sul computer Windows destinatario;
-- concorrenza reale multi-processo su PostgreSQL;
-- funzionamento su dispositivi Android/iOS e browser desktop reali;
-- VPN e firewall della rete finale;
-- backup e ripristino su hardware reale;
-- HTTPS locale;
-- sicurezza di produzione;
-- bundle offline completo delle dipendenze e delle immagini container.
+- installazione su Windows/WSL2 destinatario;
+- Windows Task Scheduler;
+- HTTPS e VPN finali;
+- accesso da dispositivi Windows, Linux, macOS, Android e iOS reali;
+- concorrenza multiutente su PostgreSQL;
+- backup/ripristino su HDD o partizione reale;
+- riconciliazione incrementale, non ancora implementata;
+- hardening production-ready.
 
-## Gap bloccanti per la produzione
+## Classificazione
 
-- protezione CSRF esplicita;
-- rate limiting login;
-- gestione completa utenti e ruoli da UI;
-- campagne e tag completi;
-- caricamento/versionamento documenti da UI;
-- esportazioni XLSX/PDF complete;
-- link condivisibili locali;
-- job pianificato installato e collaudato come servizio;
-- test PostgreSQL e concorrenza;
-- riconciliazione incrementale del catalogo territoriale;
-- installazione, backup e restore provati sul server reale.
+`DEVELOPMENT_BASELINE` — eseguibile e riprodotta, non production-ready.
