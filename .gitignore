@@ -1,3 +1,4 @@
+/.lmt-dev/
 .venv/
 __pycache__/
 *.pyc
@@ -24,3 +25,12 @@ Thumbs.db
 *distanze_pedonali*
 *rete_pedonale*
 integrations/generatore_territori/private/
+
+DATI_TERRITORI/
+*.pdf
+*.xlsx
+*.log
+stato_ssh/
+LMT_TEST_WINDOWS_RC4.txt
+*.zip
+playwright-report/
