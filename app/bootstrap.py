@@ -6,8 +6,10 @@ from app.services.territory_zones import seed_territory_zones
 
 
 DEFAULT_ROLES = {
-    "admin": "Amministrazione completa",
+    "admin": "Ruolo amministratore storico (compatibilità)",
+    "congregation_admin": "Amministrazione completa della congregazione",
     "territory_department": "Reparto Territori e notifiche",
+    "territory_light": "Reparto Territori · consegna e rientro",
     "operator": "Uscite e rientri",
     "viewer": "Sola consultazione",
 }
