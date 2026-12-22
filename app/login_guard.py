@@ -56,5 +56,18 @@ class LoginGuard:
             self._failures.pop(key, None)
             self._blocked_until.pop(key, None)
 
+    def reserve(self, key: str) -> bool:
+        """Atomically count even parallel attempts before running the password check."""
+        now = datetime.now(timezone.utc)
+        cutoff = now - self.policy.window
+        with self._lock:
+            failures = self._failures[key]
+            while failures and failures[0] <= cutoff:
+                failures.popleft()
+            if len(failures) >= self.policy.max_failures:
+                return False
+            failures.append(now)
+            return True
+
 
 login_guard = LoginGuard()
