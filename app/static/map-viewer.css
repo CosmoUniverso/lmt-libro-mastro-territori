@@ -1,0 +1,28 @@
+:root { color-scheme: light; font-family: system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+* { box-sizing: border-box; }
+html,body { width:100%; height:100%; margin:0; overflow:hidden; background:#f8fafc; color:#111827; }
+#layout { display:grid; grid-template-columns:minmax(260px,340px) 1fr; width:100%; height:100%; }
+#panel { padding:16px; background:#fff; border-right:1px solid #dbe3ed; overflow:auto; }
+#panel h1 { font-size:1.15rem; margin:8px 0 6px; }
+#panel p { color:#475569; font-size:.88rem; line-height:1.45; }
+.back-link { color:#0f3d63; font-weight:700; text-decoration:none; }
+.controls { display:grid; gap:9px; margin:16px 0; }
+label { display:grid; gap:4px; font-weight:650; font-size:.85rem; }
+select,input,button { width:100%; padding:9px; font:inherit; border:1px solid #94a3b8; border-radius:7px; background:#fff; }
+button { cursor:pointer; background:#0f3d63; color:#fff; border:0; }
+#info { padding:11px; background:#f1f5f9; border-radius:8px; min-height:88px; font-size:.9rem; line-height:1.45; white-space:pre-line; }
+#canvas { width:100%; height:100%; cursor:grab; touch-action:none; }
+#canvas.dragging { cursor:grabbing; }
+.mesh { stroke-width:1.7; stroke-opacity:.34; vector-effect:non-scaling-stroke; }
+.address-point { stroke:#fff; stroke-width:1.5; vector-effect:non-scaling-stroke; cursor:pointer; }
+.address-point:hover,.address-point:focus { stroke:#111827; stroke-width:2.5; outline:none; }
+.territory-label { text-anchor:middle; dominant-baseline:central; font-size:18px; font-weight:800; fill:#111827; paint-order:stroke; stroke:#fff; stroke-width:4px; pointer-events:none; }
+.hidden { display:none; }
+.legend { font-size:.78rem; color:#64748b; }
+@media (max-width:760px) {
+  #layout { grid-template-columns:1fr; grid-template-rows:auto 1fr; }
+  #panel { border-right:0; border-bottom:1px solid #dbe3ed; padding:10px; max-height:42vh; }
+  #panel h1 { font-size:1rem; }
+  #panel p { margin:4px 0; }
+  .controls { grid-template-columns:1fr 1fr; margin:8px 0; }
+}
