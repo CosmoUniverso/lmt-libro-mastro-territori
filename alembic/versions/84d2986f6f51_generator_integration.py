@@ -67,7 +67,7 @@ def upgrade() -> None:
     with op.batch_alter_table("territory_document_versions") as batch_op:
         batch_op.add_column(sa.Column("generation_run_id", sa.String(length=36), nullable=True))
         batch_op.create_foreign_key(
-            "fk_territory_document_versions_generation_run_id_generation_runs",
+            "fk_tdv_generation_run_id",
             "generation_runs",
             ["generation_run_id"],
             ["id"],
@@ -117,7 +117,7 @@ def downgrade() -> None:
     with op.batch_alter_table("territory_document_versions") as batch_op:
         batch_op.drop_index(op.f("ix_territory_document_versions_generation_run_id"))
         batch_op.drop_constraint(
-            "fk_territory_document_versions_generation_run_id_generation_runs", type_="foreignkey"
+            "fk_tdv_generation_run_id", type_="foreignkey"
         )
         batch_op.drop_column("generation_run_id")
 
