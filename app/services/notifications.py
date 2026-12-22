@@ -4,14 +4,13 @@ from dateutil.relativedelta import relativedelta
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
-from app.config import get_settings
 from app.models import Assignment, AssignmentStatus, Notification, Role, User
+from app.services.tenant_configuration import effective_overdue_months
 
 
 def check_overdue(db: Session, now: datetime | None = None) -> int:
-    settings = get_settings()
     now = now or datetime.now(timezone.utc)
-    threshold = now - relativedelta(months=settings.overdue_months)
+    threshold = now - relativedelta(months=effective_overdue_months(db))
 
     assignments = db.scalars(
         select(Assignment)
@@ -40,8 +39,10 @@ def check_overdue(db: Session, now: datetime | None = None) -> int:
                     assignment_id=assignment.id,
                     kind="assignment_overdue",
                     message=(
-                        f"Territorio {assignment.territory.number} fuori dal "
-                        f"{assignment.checked_out_at.date().isoformat()} a {assignment.person.display_name}."
+                        f"Territorio {assignment.territory.number} "
+                        f"({'commerciale' if assignment.territory.book.value == 'commercial' else 'ordinario'}) "
+                        f"fuori dal {assignment.checked_out_at.date().isoformat()} "
+                        f"a {assignment.person.display_name}."
                     ),
                     dedupe_key=key,
                 )
