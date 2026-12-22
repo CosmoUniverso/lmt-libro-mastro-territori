@@ -1,10 +1,14 @@
 from __future__ import annotations
 
-from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+import hashlib
+import json
 
-from app.models import Territory, TerritoryZone
+from sqlalchemy import func, select, update
+from sqlalchemy.orm import Session, selectinload
+
+from app.models import Territory, TerritoryBook, TerritoryZone
 from app.services.audit import record_audit
+from app.services.territory_history import capture_territories, record_reversible_operation
 
 DEFAULT_ZONE_NAME = "Zona da definire"
 DEFAULT_TERRITORY_ZONES = (
@@ -144,12 +148,68 @@ def update_zone(
     return zone
 
 
+def matching_territories(
+    db: Session, *, book: TerritoryBook, first: int | None, last: int | None, source_zone: str,
+    ids: list[str] | None = None,
+) -> list[Territory]:
+    if any(value is not None and value < 1 for value in (first, last)) or (
+        first is not None and last is not None and first > last
+    ):
+        raise ValueError("Intervallo di numeri non valido")
+    stmt = select(Territory).where(Territory.book == book, Territory.is_active.is_(True))
+    if first is not None:
+        stmt = stmt.where(Territory.number >= first)
+    if last is not None:
+        stmt = stmt.where(Territory.number <= last)
+    if source_zone:
+        stmt = stmt.where(Territory.zone_id == source_zone)
+    if ids is not None:
+        stmt = stmt.where(Territory.id.in_(ids))
+    return list(db.scalars(stmt.options(selectinload(Territory.zone)).order_by(Territory.number, Territory.id)
+                           .execution_options(populate_existing=True)).all())
+
+
+def zone_batch_revision(rows: list[Territory], zone: TerritoryZone) -> str:
+    fields = [zone.id, zone.name, [[row.id, row.number, row.zone_id] for row in rows]]
+    return hashlib.sha256(json.dumps(fields).encode()).hexdigest()
+
+
+def assign_zone_batch(db: Session, *, zone_id: str, expected: str, actor_user_id: str, criteria: dict) -> int:
+    if db.get_bind().dialect.name == "sqlite":
+        db.execute(update(TerritoryZone).where(TerritoryZone.id == zone_id).values(id=TerritoryZone.id))
+    zone = db.scalar(select(TerritoryZone).where(TerritoryZone.id == zone_id)
+                     .with_for_update().execution_options(populate_existing=True))
+    if not zone or not zone.is_active:
+        raise ValueError("La nuova zona non è attiva")
+    rows = matching_territories(db, **criteria)
+    ids = [row.id for row in rows]
+    if ids:
+        db.scalars(select(Territory.id).where(Territory.id.in_(ids)).order_by(Territory.id).with_for_update()).all()
+    rows = matching_territories(db, **criteria)
+    if [row.id for row in rows] != ids or not rows or zone_batch_revision(rows, zone) != expected:
+        raise ValueError("La selezione o le zone sono cambiate. Prepara una nuova anteprima")
+    changes = [row for row in rows if row.zone_id != zone_id]
+    for row in changes:
+        previous = row.zone_id
+        row.zone = zone
+        record_audit(db, actor_user_id=actor_user_id, action="territory.zone_changed", entity_type="territory",
+                     entity_id=row.id, payload={"previous_zone_id": previous, "zone_id": zone_id, "batch": True})
+        record_reversible_operation(
+            db, root_territory_id=row.id, label=f"Cambio zona: {zone.name}",
+            before={"scope": "zone", "territories": [{"id": row.id, "zone_id": previous}]},
+            after={"scope": "zone", "territories": [{"id": row.id, "zone_id": zone_id}]}, actor_user_id=actor_user_id,
+        )
+    db.commit()
+    return len(changes)
+
+
 def assign_territory_zone(
     db: Session,
     *,
     territory_id: str,
     zone_id: str,
     actor_user_id: str | None,
+    commit: bool = True,
 ) -> Territory:
     territory = db.get(Territory, territory_id)
     zone = db.get(TerritoryZone, zone_id)
@@ -157,6 +217,7 @@ def assign_territory_zone(
         raise ValueError("Territorio non trovato")
     if not zone or not zone.is_active:
         raise ValueError("Zona non trovata o archiviata")
+    before_history = capture_territories(db, [territory.id], include_addresses=True)
     previous_zone_id = territory.zone_id
     territory.zone_id = zone.id
     territory.zone = zone
@@ -173,5 +234,11 @@ def assign_territory_zone(
             "zone_name": zone.name,
         },
     )
-    db.commit()
+    after_history = capture_territories(db, [territory.id], include_addresses=True)
+    record_reversible_operation(
+        db, root_territory_id=territory.id, label=f"Cambio zona: {zone.name}",
+        before=before_history, after=after_history, actor_user_id=actor_user_id,
+    )
+    if commit:
+        db.commit()
     return territory
