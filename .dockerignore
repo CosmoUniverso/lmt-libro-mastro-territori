@@ -1,6 +1,9 @@
 .git
 .github
 .venv
+.lmt-dev
+DATI_TERRITORI
+stato_ssh
 __pycache__
 *.py[cod]
 .pytest_cache
