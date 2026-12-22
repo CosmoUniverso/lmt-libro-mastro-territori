@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from app.tenant_context import current_congregation_slug
+from app.tenancy import current_tenant_data_root, tenant_data_root_for_session
 import hashlib
 import json
 import re
@@ -25,6 +27,7 @@ from app.models import (
     GenerationStatus,
     Territory,
     TerritoryAddress,
+    TerritoryBook,
     TerritoryCopy,
     TerritoryDocumentVersion,
 )
@@ -79,16 +82,30 @@ def _absolute(path: Path) -> Path:
     return path.expanduser().resolve()
 
 
-def configured_paths(settings: Settings | None = None) -> GeneratorPaths:
+def configured_paths(settings: Settings | None = None, *, tenant_slug: str | None = None) -> GeneratorPaths:
     settings = settings or get_settings()
-    values = {
-        "script": settings.generator_script,
-        "input": settings.generator_input,
-        "config": settings.generator_config,
-        "graph": settings.generator_graph,
-        "seed_cache": settings.generator_seed_cache,
-        "walking_cache": settings.generator_walking_cache,
-    }
+    if settings.multi_tenant_enabled:
+        slug = tenant_slug or current_congregation_slug()
+        if not slug:
+            raise GeneratorConfigurationError("Congregazione non disponibile per i file privati del Generatore.")
+        private_root = (settings.generator_private_root / slug).expanduser().resolve()
+        values = {
+            "script": settings.generator_script,
+            "input": private_root / "Censimento.xlsx",
+            "config": private_root / "config_locale.json",
+            "graph": private_root / "rete_pedonale.graphml",
+            "seed_cache": private_root / "geocodifica_cache.sqlite",
+            "walking_cache": private_root / "distanze_pedonali.npz",
+        }
+    else:
+        values = {
+            "script": settings.generator_script,
+            "input": settings.generator_input,
+            "config": settings.generator_config,
+            "graph": settings.generator_graph,
+            "seed_cache": settings.generator_seed_cache,
+            "walking_cache": settings.generator_walking_cache,
+        }
     missing_config = [name for name, value in values.items() if value is None]
     if missing_config:
         raise GeneratorConfigurationError(
@@ -102,7 +119,7 @@ def configured_paths(settings: Settings | None = None) -> GeneratorPaths:
     return paths
 
 
-def generator_readiness(settings: Settings | None = None) -> dict[str, Any]:
+def generator_readiness(settings: Settings | None = None, *, tenant_slug: str | None = None) -> dict[str, Any]:
     settings = settings or get_settings()
     configured: dict[str, Any] = {
         "enabled": settings.generator_enabled,
@@ -110,7 +127,7 @@ def generator_readiness(settings: Settings | None = None) -> dict[str, Any]:
         "auto_mode": settings.generator_auto_mode,
     }
     try:
-        paths = configured_paths(settings)
+        paths = configured_paths(settings, tenant_slug=tenant_slug)
     except GeneratorConfigurationError as exc:
         configured.update({"ready": False, "error": str(exc), "paths": {}})
         return configured
@@ -267,19 +284,77 @@ def _read_table(ws) -> list[dict[str, Any]]:
     return result
 
 
+def _territory_book_from_values(*values: Any) -> TerritoryBook:
+    text = " ".join(str(value or "") for value in values).casefold()
+    return TerritoryBook.commercial if "commercial" in text else TerritoryBook.ordinary
+
+
+def _summary_book(row: dict[str, Any]) -> TerritoryBook:
+    return _territory_book_from_values(
+        row.get("Libro"),
+        row.get("Tipo"),
+        row.get("Categoria"),
+        row.get("Tag"),
+        row.get("Tags"),
+        row.get("Speciale"),
+        row.get("Stato"),
+    )
+
+
+def _sheet_identity(sheet_name: str) -> tuple[TerritoryBook, int] | None:
+    patterns = (
+        (r"Territorio\s+commerciale\s+(\d+)", TerritoryBook.commercial),
+        (r"Commerciale\s+(\d+)", TerritoryBook.commercial),
+        (r"Territorio\s+(\d+)\s+commerciale", TerritoryBook.commercial),
+        (r"Territorio\s+(\d+)", TerritoryBook.ordinary),
+    )
+    for pattern, book in patterns:
+        match = re.fullmatch(pattern, sheet_name, flags=re.IGNORECASE)
+        if match:
+            return book, int(match.group(1))
+    return None
+
+
 def parse_generated_workbook(workbook_path: Path) -> list[dict[str, Any]]:
     workbook = load_workbook(workbook_path, read_only=True, data_only=True)
     try:
         if "Riepilogo" not in workbook.sheetnames:
             raise GeneratorIntegrationError("Foglio 'Riepilogo' mancante nell'output del generatore.")
         summary_rows = _read_table(workbook["Riepilogo"])
-        summaries = {int(row["Territorio"]): row for row in summary_rows}
+        summaries: dict[tuple[TerritoryBook, int], dict[str, Any]] = {}
+        summaries_by_number: dict[int, list[tuple[TerritoryBook, dict[str, Any]]]] = {}
+        for row in summary_rows:
+            if row.get("Territorio") is None:
+                continue
+            number = int(row["Territorio"])
+            book = _summary_book(row)
+            key = (book, number)
+            if key in summaries:
+                raise GeneratorIntegrationError(
+                    f"Territorio duplicato nel riepilogo: {book.value} {number}."
+                )
+            summaries[key] = row
+            summaries_by_number.setdefault(number, []).append((book, row))
+
         territories: list[dict[str, Any]] = []
         for sheet_name in workbook.sheetnames:
-            match = re.fullmatch(r"Territorio\s+(\d+)", sheet_name)
-            if not match:
+            identity = _sheet_identity(sheet_name)
+            if identity is None:
                 continue
-            number = int(match.group(1))
+            sheet_book, number = identity
+            summary = summaries.get((sheet_book, number))
+            if summary is None:
+                candidates = summaries_by_number.get(number, [])
+                if len(candidates) == 1:
+                    # Un solo riepilogo esplicito può classificare anche un foglio
+                    # dal nome generico, per esempio "Territorio 001" + Tipo=Commerciale.
+                    _, summary = candidates[0]
+            if summary is not None:
+                # Il tag esplicito nel riepilogo ha precedenza sul nome del foglio.
+                book = _summary_book(summary)
+            else:
+                book = sheet_book
+
             source_rows = _read_table(workbook[sheet_name])
             addresses: list[dict[str, Any]] = []
             for source in source_rows:
@@ -303,11 +378,13 @@ def parse_generated_workbook(workbook_path: Path) -> list[dict[str, Any]]:
                     ) from exc
                 record["source_key"] = _address_source_key(record)
                 addresses.append(record)
-            summary = summaries.get(number, {})
+            summary = summary or {}
+            label = "commerciale" if book == TerritoryBook.commercial else "ordinario"
             territories.append(
                 {
                     "number": number,
-                    "title": f"Territorio {number:03d}",
+                    "book": book.value,
+                    "title": f"Territorio {label} {number:03d}",
                     "families": int(summary.get("Famiglie") or sum(row["families"] for row in addresses)),
                     "address_count": int(summary.get("Civici") or len(addresses)),
                     "quality": summary.get("Qualità"),
@@ -317,12 +394,12 @@ def parse_generated_workbook(workbook_path: Path) -> list[dict[str, Any]]:
                     "addresses": sorted(addresses, key=lambda item: item["sequence"]),
                 }
             )
-        territories.sort(key=lambda item: item["number"])
+        territories.sort(key=lambda item: (item["book"], item["number"]))
         if not territories:
             raise GeneratorIntegrationError("Nessun foglio territorio trovato nell'output del generatore.")
-        duplicate_numbers = len({item["number"] for item in territories}) != len(territories)
-        if duplicate_numbers:
-            raise GeneratorIntegrationError("Numeri territorio duplicati nell'output del generatore.")
+        identities = {(item["book"], item["number"]) for item in territories}
+        if len(identities) != len(territories):
+            raise GeneratorIntegrationError("Numeri territorio duplicati nello stesso libro mastro.")
         return territories
     finally:
         workbook.close()
@@ -332,7 +409,9 @@ def _write_territory_workbook(territory: dict[str, Any], path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     workbook = Workbook()
     ws = workbook.active
-    ws.title = f"Territorio {int(territory['number']):03d}"
+    book = str(territory.get("book") or "ordinary")
+    prefix = "Comm" if book == "commercial" else "Territorio"
+    ws.title = f"{prefix} {int(territory['number']):03d}"
     headers = [
         "Ordine",
         "Zona",
@@ -394,15 +473,17 @@ def _sha256(path: Path) -> str:
 
 def _prepare_runtime_documents(
     territories: list[dict[str, Any]], output_dir: Path
-) -> tuple[Path, dict[int, dict[str, Path]]]:
+) -> tuple[Path, dict[str, dict[str, Path]]]:
     global_map, maps = write_mesh_maps(territories, output_dir)
     tables_dir = output_dir / "territori" / "tabelle"
-    documents: dict[int, dict[str, Path]] = {}
+    documents: dict[str, dict[str, Path]] = {}
     for territory in territories:
         number = int(territory["number"])
-        table = tables_dir / f"territorio_{number:03d}.xlsx"
+        book = str(territory.get("book") or "ordinary")
+        token = f"{book}-{number}"
+        table = tables_dir / f"territorio_{book}_{number:03d}.xlsx"
         _write_territory_workbook(territory, table)
-        documents[number] = {"map": maps[number], "table": table}
+        documents[token] = {"map": maps[token], "table": table}
     return global_map, documents
 
 
@@ -437,7 +518,7 @@ def _replace_catalog(
     db: Session,
     run: GenerationRun,
     territories: list[dict[str, Any]],
-    documents: dict[int, dict[str, Path]],
+    documents: dict[str, dict[str, Path]],
     actor_user_id: str | None,
 ) -> dict[str, int]:
     _assert_bootstrap_reset_allowed(db)
@@ -455,8 +536,10 @@ def _replace_catalog(
             actor_user_id=actor_user_id,
             audit_creation=True,
         )
+        book = TerritoryBook(str(item.get("book") or TerritoryBook.ordinary.value))
         territory = Territory(
             number=number,
+            book=book,
             zone_id=zone.id,
             title=item.get("title"),
             source_generation_run_id=run.id,
@@ -470,7 +553,7 @@ def _replace_catalog(
         territory.copies = [TerritoryCopy(kind=CopyKind.physical), TerritoryCopy(kind=CopyKind.digital)]
         db.add(territory)
         db.flush()
-        doc = documents[number]
+        doc = documents[f"{book.value}-{number}"]
         territory.documents.append(
             TerritoryDocumentVersion(
                 version=1,
@@ -510,11 +593,19 @@ def _replace_catalog(
         entity_id=run.id,
         payload={
             "territories": len(territories),
+            "ordinary_territories": sum(item.get("book") != "commercial" for item in territories),
+            "commercial_territories": sum(item.get("book") == "commercial" for item in territories),
             "addresses": address_total,
             "families": family_total,
         },
     )
-    return {"territories": len(territories), "addresses": address_total, "families": family_total}
+    return {
+        "territories": len(territories),
+        "ordinary_territories": sum(item.get("book") != "commercial" for item in territories),
+        "commercial_territories": sum(item.get("book") == "commercial" for item in territories),
+        "addresses": address_total,
+        "families": family_total,
+    }
 
 
 def latest_completed_run(db: Session) -> GenerationRun | None:
@@ -543,7 +634,7 @@ def run_generation(
             "Il riconciliatore incrementale non è ancora implementato. "
             "La baseline attuale consente solo bootstrap_reset prima dell'uso operativo."
         )
-    paths = configured_paths(settings)
+    paths = configured_paths(settings, tenant_slug=db.info.get("congregation_slug"))
     fingerprint = source_fingerprint(settings, paths)
     previous = latest_completed_run(db)
     if if_changed and not force and previous and previous.source_fingerprint == fingerprint:
@@ -573,7 +664,7 @@ def run_generation(
     )
     db.add(run)
     db.commit()
-    output_dir = (settings.data_root / "generator_runs" / f"{run.started_at:%Y%m%dT%H%M%SZ}_{run.id}").resolve()
+    output_dir = (tenant_data_root_for_session(db) / "generator_runs" / f"{run.started_at:%Y%m%dT%H%M%SZ}_{run.id}").resolve()
     run.output_dir = str(output_dir)
     db.commit()
 
@@ -636,7 +727,7 @@ def import_existing_output(
     )
     db.add(run)
     db.commit()
-    output_dir = (settings.data_root / "generator_runs" / f"{run.started_at:%Y%m%dT%H%M%SZ}_{run.id}").resolve()
+    output_dir = (tenant_data_root_for_session(db) / "generator_runs" / f"{run.started_at:%Y%m%dT%H%M%SZ}_{run.id}").resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
     copied = output_dir / "Territori_generati.xlsx"
     shutil.copy2(workbook_path, copied)
