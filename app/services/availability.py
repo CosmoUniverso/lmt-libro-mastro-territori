@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
-from app.models import Assignment, AssignmentCopy, AssignmentStatus, Territory
+from app.models import Assignment, AssignmentStatus, Territory, TerritoryBook
 
 
 def _aware(value: datetime | None) -> datetime | None:
@@ -14,25 +14,36 @@ def _aware(value: datetime | None) -> datetime | None:
     return value
 
 
-def availability_report(db: Session, as_of: datetime | None = None) -> dict:
+def _book(value: str | TerritoryBook) -> TerritoryBook:
+    return value if isinstance(value, TerritoryBook) else TerritoryBook(value)
+
+
+def availability_report(
+    db: Session,
+    as_of: datetime | None = None,
+    *,
+    book: str | TerritoryBook = TerritoryBook.ordinary,
+) -> dict:
+    selected_book = _book(book)
     now = _aware(as_of) or datetime.now(timezone.utc)
     territories = db.scalars(
         select(Territory)
         .options(selectinload(Territory.copies), selectinload(Territory.zone))
-        .where(Territory.is_active.is_(True))
+        .where(Territory.is_active.is_(True), Territory.book == selected_book)
         .order_by(Territory.number)
     ).all()
-    active_copy_ids = set(
-        db.scalars(
-            select(AssignmentCopy.copy_id)
-            .join(Assignment)
-            .where(Assignment.status == AssignmentStatus.open, AssignmentCopy.returned_at.is_(None))
-        ).all()
-    )
+    territory_ids = select(Territory.id).where(Territory.book == selected_book)
+    out_ids = set(db.scalars(select(Assignment.territory_id).where(
+        Assignment.status == AssignmentStatus.open, Assignment.territory_id.in_(territory_ids),
+    )))
     last_returns = dict(
         db.execute(
             select(Assignment.territory_id, func.max(Assignment.completed_at))
-            .where(Assignment.completed_at.is_not(None))
+            .where(
+                Assignment.completed_at.is_not(None),
+                Assignment.status == AssignmentStatus.completed,
+                Assignment.territory_id.in_(territory_ids),
+            )
             .group_by(Assignment.territory_id)
         ).all()
     )
@@ -40,15 +51,14 @@ def availability_report(db: Session, as_of: datetime | None = None) -> dict:
     returned: list[dict] = []
     never_returned: list[dict] = []
     for territory in territories:
-        states = {copy.kind.value: copy.id not in active_copy_ids for copy in territory.copies}
         last_return = _aware(last_returns.get(territory.id))
         row = {
             "territory_id": territory.id,
             "territory_number": territory.number,
+            "book": territory.book.value,
             "zone_name": territory.zone.name,
-            "physical_available": states.get("physical", False),
-            "digital_available": states.get("digital", False),
-            "fully_available": all(states.get(kind, False) for kind in ("physical", "digital")),
+            "available": territory.id not in out_ids,
+            "fully_available": territory.id not in out_ids,
             "last_return_at": last_return,
             "days_since_return": (now - last_return).days if last_return else None,
         }
@@ -58,6 +68,7 @@ def availability_report(db: Session, as_of: datetime | None = None) -> dict:
     never_returned.sort(key=lambda row: row["territory_number"])
     return {
         "as_of": now,
+        "book": selected_book.value,
         "returned_oldest_first": returned,
         "never_returned": never_returned,
         "totals": {
