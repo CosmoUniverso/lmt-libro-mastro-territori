@@ -1,20 +1,7 @@
-# Sicurezza
+# Sicurezza della release v0.11.0
 
-## Segnalazioni
+Consultare `docs/SECURITY.md` e `docs/MULTI_CONGREGATION.md`.
 
-Non aprire issue pubbliche contenenti dati territoriali, credenziali, indirizzi, coordinate o dettagli della rete privata. Segnalare il problema ai due manutentori tramite un canale privato.
+La release separa database, credenziali, filesystem, sessioni, token e audit per congregazione. `SECRET_KEY`, `TENANT_CREDENTIAL_KEY`, `POSTGRES_PASSWORD`, token e backup sono segreti e non devono essere committati o inviati senza cifratura.
 
-## Modello operativo
-
-LMT funziona localmente su LAN/VPN. Il repository ospita codice e documentazione; runtime, database, segreti e dati reali restano sul server locale.
-
-## Versioni supportate
-
-| Versione | Stato |
-|---|---|
-| 0.5.x | pilot candidate |
-| <=0.4.x | baseline sostituita |
-
-## Stato
-
-La v0.6.0 include controlli web e deployment pilot, ma non è ancora production-ready. Consultare `VERIFICATION_REPORT.md` e `docs/SECURITY.md` per verifiche residue e limiti noti.
+Stato: PILOT_CANDIDATE. PostgreSQL reale, Docker/Caddy, ripristino completo, dispositivi mobili, antivirus, penetration test e SBOM non sono ancora verificati nell’ambiente di sviluppo.
